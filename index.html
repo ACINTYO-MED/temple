@@ -1,197 +1,378 @@
 <!doctype html>
-<html lang="en">
+<html lang="te">
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#5b1724">
-    <meta name="description" content="Visit Aghor Chinnamasta Mahasamsthan for darshan, prayer, and spiritual guidance.">
-    <title>Aghor Chinnamasta Mahasamsthan</title>
+    <meta name="theme-color" content="#2a0d13">
+    <title>శ్రీ అఘోర్ చిన్నమస్తా మహాసంస్థానం · పైడిపుట్ట, ఆంధ్రప్రదేశ్</title>
+    <meta name="description" content="శ్రీ అఘోర్ చిన్నమస్తా మహాసంస్థానం – దశమహావిద్యలలో ఆరవ విద్య అయిన శ్రీ చిన్నమస్తా దేవి ఆలయం, పైడిపుట్ట, ఆంధ్రప్రదేశ్. దర్శనం, చరిత్ర, ఫోటోలు మరియు దారి వివరాలు.">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="శ్రీ అఘోర్ చిన్నమస్తా మహాసంస్థానం">
+    <meta property="og:description" content="పైడిపుట్ట, ఆంధ్రప్రదేశ్‌లోని శ్రీ చిన్నమస్తా దేవి ఆలయం. దర్శనానికి రండి.">
+    <meta property="og:image" content="images/temple-banner.jpg">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='32' fill='%235b1724'/%3E%3Ctext x='32' y='44' font-size='34' text-anchor='middle' fill='%23e5ae70'%3E%E0%A5%90%3C/text%3E%3C/svg%3E">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;1,500&family=Noto+Sans+Telugu:wght@400;500;600&family=Noto+Serif+Telugu:wght@500;600;700&display=swap">
     <link rel="stylesheet" href="css/style.css">
     <script src="js/script.js" defer></script>
   </head>
   <body>
-    <a class="skip-link" href="#main">Skip to content</a>
+    <a class="skip-link" href="#main">ప్రధాన విషయానికి వెళ్ళండి</a>
 
     <header class="site-header">
-      <a class="brand" href="#home" aria-label="Aghor Chinnamasta Mahasamsthan home">
+      <a class="brand" href="#home" aria-label="అఘోర్ చిన్నమస్తా మహాసంస్థానం – ముఖపేజీ">
         <span class="brand-mark" aria-hidden="true">ॐ</span>
-        <span class="brand-name">Aghor Chinnamasta<br><strong>Mahasamsthan</strong></span>
+        <span class="brand-name">అఘోర్ చిన్నమస్తా<br><strong>మహాసంస్థానం</strong></span>
       </a>
       <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="primary-nav">
-        <span class="sr-only">Toggle navigation</span>
+        <span class="sr-only">మెనూ</span>
         <span></span><span></span><span></span>
       </button>
-      <nav class="primary-nav" id="primary-nav" aria-label="Main navigation">
-        <a href="#about">About</a>
-        <a href="#darshan">Darshan</a>
-        <a href="#gallery">Gallery</a>
-        <a href="#visit">Visit us</a>
-        <a class="nav-contact" href="https://wa.me/919966471018" target="_blank" rel="noopener noreferrer">Contact</a>
-        <label class="language-picker">
-          <span class="sr-only">Choose language</span>
-          <select id="language-select" aria-label="Choose language">
-            <option value="">Language</option>
-            <option value="as">অসমীয়া — Assamese</option>
-            <option value="bn">বাংলা — Bengali</option>
-            <option value="" disabled>बड़ो — Bodo (not available in Google Translate)</option>
-            <option value="doi">डोगरी — Dogri</option>
-            <option value="gu">ગુજરાતી — Gujarati</option>
-            <option value="hi">हिन्दी — Hindi</option>
-            <option value="kn">ಕನ್ನಡ — Kannada</option>
-            <option value="" disabled>کٲشُر — Kashmiri (not available in Google Translate)</option>
-            <option value="gom">कोंकणी — Konkani</option>
-            <option value="mai">मैथिली — Maithili</option>
-            <option value="ml">മലയാളം — Malayalam</option>
-            <option value="mni-Mtei">মেইতেইলোন্ — Manipuri (Meitei)</option>
-            <option value="mr">मराठी — Marathi</option>
-            <option value="ne">नेपाली — Nepali</option>
-            <option value="or">ଓଡ଼ିଆ — Odia</option>
-            <option value="pa">ਪੰਜਾਬੀ — Punjabi</option>
-            <option value="sa">संस्कृतम् — Sanskrit</option>
-            <option value="sat">ᱥᱟᱱᱛᱟᱲᱤ — Santali</option>
-            <option value="sd">سنڌي — Sindhi</option>
-            <option value="ta">தமிழ் — Tamil</option>
-            <option value="te">తెలుగు — Telugu</option>
-            <option value="ur">اردو — Urdu</option>
-          </select>
-        </label>
+      <nav class="primary-nav" id="primary-nav" aria-label="ప్రధాన మెనూ">
+        <a href="#about">మా గురించి</a>
+        <a href="#donate">ఆలయ నిర్మాణం</a>
+        <a href="#history">చరిత్ర</a>
+        <a href="#darshan">దర్శనం</a>
+        <a href="#gallery">ఫోటోలు</a>
+        <a href="#visit">సందర్శన</a>
+        <a class="nav-contact" href="#donate">విరాళం ఇవ్వండి</a>
       </nav>
-      <p class="translation-status" id="translation-status" role="status" aria-live="polite" hidden></p>
     </header>
 
     <main id="main">
+      <!-- HERO -->
       <section class="hero" id="home">
-        <img class="hero-photo" src="images/temple-banner.png" alt="Goddess Chinnamasta shrine decorated with garlands and lamps">
-        <div class="hero-content">
-          <p class="eyebrow">A place of devotion and peace</p>
-          <h1>Find a moment<br>of <em>stillness.</em></h1>
-          <p class="hero-copy">Welcome to Aghor Chinnamasta Mahasamsthan. Join us in prayer, reflection, and the timeless spirit of devotion.</p>
-          <div class="hero-actions">
-            <a class="button button-light" href="#darshan">Plan your visit <span aria-hidden="true">→</span></a>
-            <a class="text-link" href="#about">Discover the temple</a>
+        <div class="hero-glow" aria-hidden="true"></div>
+        <div class="hero-inner">
+          <div class="hero-content">
+            <p class="hero-telugu">శ్రీ అఘోర్ చిన్నమస్తా దేవస్థానం</p>
+            <h1 class="te-hero">మనసుకు ఒక<br><em>ప్రశాంత క్షణం.</em></h1>
+            <p class="hero-copy">శ్రీ చిన్నమస్తా దేవి కొలువైన అఘోర్ చిన్నమస్తా మహాసంస్థానానికి స్వాగతం. దశమహావిద్యలలో ఆరవ విద్య అయిన అమ్మవారి సన్నిధిలో ప్రార్థన, ధ్యానం మరియు శాశ్వతమైన భక్తి భావనలో మాతో కలిసి పాల్గొనండి.</p>
+            <div class="hero-actions">
+              <a class="button button-gold" href="#donate">ఆలయ నిర్మాణానికి విరాళం <span aria-hidden="true">→</span></a>
+              <a class="button button-ghost" href="#visit">దర్శనానికి రండి</a>
+              <a class="button button-ghost" href="#history">అమ్మవారి చరిత్ర</a>
+            </div>
           </div>
+          <figure class="hero-figure">
+            <div class="arch">
+              <img src="images/temple-banner.jpg" alt="పూలమాలలు, దీపాలతో అలంకరించిన శ్రీ చిన్నమస్తా దేవి గర్భాలయం" fetchpriority="high">
+            </div>
+          </figure>
         </div>
-        <a class="scroll-cue" href="#about"><span aria-hidden="true">↓</span> Scroll to explore</a>
+        <ul class="hero-facts">
+          <li><span>ప్రధాన దైవం</span><strong>శ్రీ చిన్నమస్తా దేవి</strong></li>
+          <li><span>ప్రదేశం</span><strong>పైడిపుట్ట, ఆంధ్రప్రదేశ్</strong></li>
+          <li><span>సంప్రదించండి</span><strong><a href="https://wa.me/919966471018" target="_blank" rel="noopener noreferrer">వాట్సాప్ +91 99664 71018</a></strong></li>
+        </ul>
       </section>
 
-      <section class="intro section-wrap" id="about">
-        <div class="section-label"><span>01</span> A sacred space</div>
-        <div class="intro-content">
-          <h2>Rooted in devotion.<br><em>Open to all.</em></h2>
-          <div>
-            <p>Aghor Chinnamasta Mahasamsthan is a place to pause, pray, and reconnect with what matters. We welcome devotees and visitors to experience the calm and spiritual warmth of the temple.</p>
-            <p class="muted">Add a short history, the temple’s traditions, and details about its community work here.</p>
+      <!-- ABOUT -->
+      <section class="about section" id="about">
+        <div class="wrap">
+          <div class="section-head reveal">
+            <p class="kicker"><span>01</span> పవిత్ర స్థలం</p>
+            <h2 class="te-title">భక్తికి నిలయం.<br><em>అందరికీ స్వాగతం.</em></h2>
+          </div>
+          <div class="about-grid">
+            <div class="about-text reveal">
+              <p class="lead">అఘోర్ చిన్నమస్తా మహాసంస్థానం – ఒక్క క్షణం ఆగి, ప్రార్థించి, జీవితంలో నిజంగా ముఖ్యమైన వాటితో మళ్లీ అనుసంధానమయ్యే పవిత్ర స్థలం.</p>
+              <p>ఆలయంలోని ప్రశాంతతను, ఆధ్యాత్మిక ఆత్మీయతను అనుభవించడానికి భక్తులను, సందర్శకులను సాదరంగా ఆహ్వానిస్తున్నాము. శ్రీ చిన్నమస్తా దేవిని మోక్షాన్ని ప్రసాదించే <strong>మోక్షదాయిని</strong>గా కొలుస్తారు. త్యాగానికి, వైరాగ్యానికి, కుండలినీ శక్తిని మేల్కొల్పడానికి అమ్మవారి ఆరాధన ఎంతో ముఖ్యమైనదిగా భావిస్తారు.</p>
+              <a class="text-link" href="#history">అమ్మవారి చరిత్ర చదవండి <span aria-hidden="true">→</span></a>
+            </div>
+            <ul class="pillars">
+              <li class="reveal"><span class="pillar-mark" aria-hidden="true">✦</span><strong>త్యాగం</strong><small>ఆత్మార్పణ</small></li>
+              <li class="reveal"><span class="pillar-mark" aria-hidden="true">✦</span><strong>వైరాగ్యం</strong><small>నిర్మోహం</small></li>
+              <li class="reveal"><span class="pillar-mark" aria-hidden="true">✦</span><strong>మోక్షం</strong><small>విముక్తి</small></li>
+              <li class="reveal"><span class="pillar-mark" aria-hidden="true">✦</span><strong>కుండలినీ</strong><small>జాగృతి</small></li>
+            </ul>
           </div>
         </div>
       </section>
 
-      <section class="darshan section-wrap" id="darshan">
-        <div class="section-label"><span>02</span> Come for darshan</div>
-        <div class="darshan-card">
-          <div>
-            <p class="eyebrow">You are welcome here</p>
-            <h2>Make time<br>for the divine.</h2>
-            <p class="muted">Visit us for darshan and take a quiet moment for prayer.</p>
+      <!-- TEMPLE CONSTRUCTION -->
+      <section class="donate section" id="donate">
+        <div class="wrap">
+          <div class="section-head center reveal">
+            <p class="donate-eyebrow">శ్రీ అఘోర్ చిన్నమస్తా దేవస్థానం</p>
+            <p class="kicker"><span>02</span> ఆలయ నిర్మాణ మహా సంకల్పం</p>
+            <h2>ఒక పవిత్ర సంకల్పం –<br><em>ఒక దివ్య దేవస్థానం</em></h2>
+            <p class="te-sub">జై మాతా శ్రీ అఘోర్ చిన్నమస్తా దేవి!</p>
           </div>
-          <div class="timings">
-            <h3>Temple timings</h3>
-            <p><span>Morning</span><strong>Add opening time</strong></p>
-            <p><span>Evening</span><strong>Add opening time</strong></p>
-            <p class="timing-note">Please confirm timings on special days and festivals.</p>
+
+          <div class="donate-grid">
+            <div class="donate-text reveal">
+              <p>జగన్మాత శ్రీ అఘోర్ చిన్నమస్తా దేవి వారి దివ్య అనుగ్రహంతో, భక్తుల ఆధ్యాత్మిక ఉన్నతికి, ధర్మ పరిరక్షణకు, లోక కల్యాణానికి ఒక పవిత్రమైన దేవస్థానాన్ని నిర్మించాలనే మహత్తర సంకల్పంతో ముందుకు సాగుతున్నాము.</p>
+              <p>శక్తి స్వరూపిణి శ్రీ అఘోర్ చిన్నమస్తా దేవి అమ్మవారి దివ్య సన్నిధిని నిర్మించి, నిత్య పూజలు, అర్చనలు, హోమాలు మరియు ఆధ్యాత్మిక కార్యక్రమాల ద్వారా భక్తులకు అమ్మవారి అనుగ్రహాన్ని పొందే పవిత్ర అవకాశాన్ని కల్పించడమే మా ప్రధాన లక్ష్యం.</p>
+              <p class="donate-highlight">ఈ దేవస్థానం కేవలం ఒక నిర్మాణం మాత్రమే కాదు. ఇది భక్తికి ప్రతీక, శక్తి ఆరాధనకు కేంద్రం, సనాతన ధర్మ పరిరక్షణకు ఒక పవిత్ర వేదికగా నిలవాలన్నదే మా ఆకాంక్ష.</p>
+            </div>
+            <div class="goals reveal">
+              <h3>మా ఆలయ నిర్మాణ లక్ష్యాలు</h3>
+              <ol>
+                <li>శ్రీ అఘోర్ చిన్నమస్తా దేవి వారికి పవిత్రమైన దేవస్థాన నిర్మాణం.</li>
+                <li>నిత్య పూజలు, అర్చనలు, హోమాలు మరియు ప్రత్యేక ఆధ్యాత్మిక కార్యక్రమాల నిర్వహణ.</li>
+                <li>భక్తులకు అమ్మవారి దర్శనం మరియు ఆధ్యాత్మిక సాధనకు అనువైన వాతావరణం కల్పించడం.</li>
+                <li>సనాతన ధర్మం మరియు శక్తి ఆరాధనా సంప్రదాయాలను పరిరక్షించడం.</li>
+                <li>సమస్త లోక క్షేమం, శాంతి, సౌభాగ్యం కోసం ప్రార్థనలు మరియు ధార్మిక కార్యక్రమాలు నిర్వహించడం.</li>
+              </ol>
+            </div>
+          </div>
+
+          <div class="appeal reveal">
+            <div class="appeal-body">
+              <h3>మీ విరాళం – <em>అమ్మవారి సేవలో మీ పవిత్ర భాగస్వామ్యం</em></h3>
+              <p>ఈ మహత్తర దేవస్థాన నిర్మాణం భక్తులందరి సహకారంతో సాకారం కావాలని ఆశిస్తున్నాము.</p>
+              <p>కావున భక్తులు, దాతలు, ఆధ్యాత్మిక సేవాభిలాషులు తమకు సాధ్యమైనంత విరాళాన్ని సమర్పించి ఈ పవిత్ర కార్యక్రమంలో భాగస్వాములు కావాలని హృదయపూర్వకంగా ఆహ్వానిస్తున్నాము.</p>
+              <p>మీరు అందించే ప్రతి విరాళం దేవస్థాన నిర్మాణానికి తోడ్పడుతుంది. విరాళం చిన్నదైనా, పెద్దదైనా భక్తితో సమర్పించిన ప్రతి కానుక మాకు అమూల్యమైనది.</p>
+              <p class="appeal-call">రండి... మనమందరం కలిసి అమ్మవారి దివ్య దేవస్థాన నిర్మాణ సంకల్పాన్ని సాకారం చేద్దాం.</p>
+            </div>
+            <aside class="appeal-side">
+              <p class="appeal-side-title">విరాళం సమర్పించడానికి</p>
+              <a class="button button-gold" href="https://wa.me/919966471018?text=%E0%B0%A8%E0%B0%AE%E0%B0%B8%E0%B1%8D%E0%B0%95%E0%B0%BE%E0%B0%B0%E0%B0%82%2C%20%E0%B0%86%E0%B0%B2%E0%B0%AF%20%E0%B0%A8%E0%B0%BF%E0%B0%B0%E0%B1%8D%E0%B0%AE%E0%B0%BE%E0%B0%A3%E0%B0%BE%E0%B0%A8%E0%B0%BF%E0%B0%95%E0%B0%BF%20%E0%B0%B5%E0%B0%BF%E0%B0%B0%E0%B0%BE%E0%B0%B3%E0%B0%82%20%E0%B0%87%E0%B0%B5%E0%B1%8D%E0%B0%B5%E0%B0%BE%E0%B0%B2%E0%B0%A8%E0%B1%81%E0%B0%95%E0%B1%81%E0%B0%82%E0%B0%9F%E0%B1%81%E0%B0%A8%E0%B1%8D%E0%B0%A8%E0%B0%BE%E0%B0%A8%E0%B1%81.%20%E0%B0%B5%E0%B0%BF%E0%B0%B5%E0%B0%B0%E0%B0%BE%E0%B0%B2%E0%B1%81%20%E0%B0%A4%E0%B1%86%E0%B0%B2%E0%B0%BF%E0%B0%AF%E0%B0%9C%E0%B1%87%E0%B0%AF%E0%B0%82%E0%B0%A1%E0%B0%BF." target="_blank" rel="noopener noreferrer">వాట్సాప్‌లో సంప్రదించండి <span aria-hidden="true">↗</span></a>
+              <p class="appeal-phone">+91 99664 71018</p>
+              <div class="appeal-address">
+                <strong>దేవస్థానం చిరునామా</strong>
+                <span>శ్రీ అఘోర్ చిన్నమస్తా దేవస్థానం</span>
+                <span>చాపరాతిపాలెం, వేటమామిడి, పైడిపుట్ట, ఆంధ్రప్రదేశ్ – 533428.</span>
+              </div>
+            </aside>
+          </div>
+
+          <div class="prayer reveal">
+            <h3>మా ప్రార్థన</h3>
+            <p>శ్రీ అఘోర్ చిన్నమస్తా దేవి అమ్మవారి దివ్య కృపాకటాక్షాలు సమస్త భక్తులపై ఉండాలని, ఈ దేవస్థాన నిర్మాణ మహా సంకల్పం ఎటువంటి విఘ్నాలు లేకుండా విజయవంతం కావాలని, సర్వలోకాలకు శాంతి, సౌభాగ్యం, శ్రేయస్సు కలగాలని మనస్ఫూర్తిగా ప్రార్థిస్తున్నాము.</p>
+            <p class="mantra">ఓం శ్రీ అఘోర్ చిన్నమస్తాయై నమః।</p>
+            <p class="jai">జై మాతా శ్రీ అఘోర్ చిన్నమస్తా దేవి!</p>
+            <p class="prayer-close">మీ సహకారం – అమ్మవారి దేవస్థాన నిర్మాణానికి మహాబలం.</p>
           </div>
         </div>
       </section>
 
-      <section class="gallery-section section-wrap" id="gallery">
-        <div class="section-label"><span>03</span> A glimpse inside</div>
-        <div class="section-heading">
-          <div>
-            <p class="eyebrow">The temple in moments</p>
-            <h2>Scenes of <em>serenity.</em></h2>
+      <!-- HISTORY -->
+      <section class="history section" id="history">
+        <div class="wrap">
+          <div class="section-head reveal">
+            <p class="kicker"><span>03</span> అమ్మవారి కథ</p>
+            <h2 class="te-title">చిన్నమస్తా దేవి <em>చరిత్ర</em></h2>
+            <p class="te-sub">దశమహావిద్యలలో ఆరవ విద్య</p>
           </div>
-          <p class="muted">A few glimpses of our sacred space and celebrations.</p>
+
+          <div class="history-intro reveal">
+            <p>చిన్నమస్తా దశమహావిద్య దేవతలలో ఆరవ విద్య. బౌద్ధమతస్తులు ఈమెను వజ్రవైరోచని, చిన్నముండ, వజ్రయోగిని, ఇంద్రాణి, చిన్నముండ డాకిని అనే పేర్లతో ఆరాధిస్తూ ఉంటారు.</p>
+            <p>త్యాగానికి, వైరాగ్యానికి, మోక్షానికి, కుండలినీ శక్తిని మేల్కొల్పడానికి అమ్మవారి ఆరాధన చాలా ముఖ్యమైనది. అందుకే చిన్నమస్తా దేవిని <strong>మోక్షదాయిని</strong> అని కూడా కొలుస్తారు.</p>
+            <ul class="name-chips" aria-label="అమ్మవారి ఇతర నామాలు">
+              <li>వజ్రవైరోచని</li><li>చిన్నముండ</li><li>వజ్రయోగిని</li><li>ఇంద్రాణి</li><li>చిన్నముండ డాకిని</li><li>మోక్షదాయిని</li>
+            </ul>
+          </div>
+
+          <article class="story">
+            <div class="story-side reveal">
+              <h3>అమ్మవారి త్యాగం – అమ్మతత్వం</h3>
+              <blockquote>ఏ విధంగా అయితే ఒక పసిపిల్లవాడికి తల్లి తన రక్తాన్ని పాలుగా మార్చి కడుపు నింపుతుందో… ఇది సృష్టిలో తల్లితత్వం.</blockquote>
+            </div>
+            <div class="story-body reveal">
+              <p>అమ్మవారి గురించి పురాణాలలో చాలా కథలు ఉన్నాయి. అందులో ఒకటి… అమ్మవారు ఒక రోజు దుర్గమాసురుడు అనే రాక్షసుడిని సంహారం చేసినప్పుడు, తన బిడ్డలైన డాకిని, వర్ణినిల ఉగ్రత తగ్గక ఆకలితో “మాకు ఆకలి తీరలేదు, మా కడుపు నింపాల్సిన బాధ్యత నీదే” అని పదేపదే అమ్మవారిని అడిగారు.</p>
+              <p>అఖిలాండకోటి బ్రహ్మాండనాయకిని, సమస్త సృష్టిని పరిపాలించేదానిని, సమస్త జీవరాశులకు కడుపు నింపేదానిని అని చెప్పి, ఆ యుద్ధ రణరంగంలో తన శిరస్సును తానే ఖండించుకుని, తన రక్తధారలలో రెండు ధారలను తన బిడ్డలైన డాకిని, వర్ణినిలకు ఇచ్చి వారి కడుపు నింపింది; ఒక ధారను తాను స్వీకరించింది.</p>
+              <p>ఇందులో మనకు అమ్మవారి త్యాగం, అమ్మతత్వం కనిపిస్తుంది. ఏ విధంగా అయితే ఒక పసిపిల్లవాడికి తల్లి తన రక్తాన్ని పాలుగా మార్చి కడుపు నింపుతుందో, అదే విధంగా తన బిడ్డలైన డాకిని, వర్ణినిలకు తన రక్తాన్ని ఆహారంగా ఇచ్చి కడుపు నింపుతుంది. ఇది సృష్టిలో తల్లితత్వం.</p>
+            </div>
+          </article>
+
+          <div class="streams reveal">
+            <p class="streams-title">ఈ మూడు ధారలే శరీరంలోని మూడు జీవనాడులకు ప్రతీక</p>
+            <ol>
+              <li><span>1</span><strong>ఇడ</strong></li>
+              <li class="center"><span>2</span><strong>సుషుమ్న</strong></li>
+              <li><span>3</span><strong>పింగళ</strong></li>
+            </ol>
+            <p class="streams-note">ఈ మూడు ధారలే శరీరంలోని ఇడ, పింగళ, సుషుమ్న నాడులకు ప్రతీక. ఈ మూడు నాడులను జీవనాడులు అంటారు.</p>
+          </div>
+
+          <div class="symbols">
+            <article class="symbol reveal">
+              <span class="symbol-no">౧</span>
+              <h3>రతి మన్మథులపై నిలిచిన అమ్మవారు</h3>
+              <p>అమ్మవారు రతి మన్మథుల పైన నిలబడి ఉంటుంది. ఇది కామ, క్రోధ, లోభ, మోహ, మద, మాత్సర్యాలనే అరిషడ్వర్గాలను జయించిందని చెప్పే ప్రతీక. ఎంతటి పెద్ద వ్యక్తి అయినా అధర్మమైన ఈ కోరికలకు బలి అవుతూ ఉంటారు. ఇక్కడ కామం అంటే స్త్రీపురుష సంభోగం ఒక్కటే కాదు; అతిగా ఆశపడే ఏదైనా సరే కామమవుతుంది. అటువంటి కోరికలకు రతి మన్మథులు అధిపతులుగా ఉంటారు.</p>
+              <p>అటువంటి రతి దేవి, మన్మథుల పై అమ్మవారు తన కాళ్ల కింద తొక్కిపెట్టి నుంచుని ఉంటుంది. ఇది యోగసిద్ధికి ప్రతీక.</p>
+            </article>
+            <article class="symbol reveal">
+              <span class="symbol-no">౨</span>
+              <h3>శిరస్ఖండి</h3>
+              <p>అమ్మవారిని శిరస్ఖండి అంటారు. తాను ఖండించుకున్న తలను తానే చేత్తో పట్టుకుని ఉంటుంది. ఎటువంటి ఆలోచన అయినా దాని పుట్టుక శిరస్సు నుంచే అవుతుంది.</p>
+              <p>“ఇవన్నీ కూడా నా చేతిలో కీలుబొమ్మలుగా ఉంటాయి” అని నిదర్శనం చూపించడానికి, ఆలోచనలకు ప్రతీక అయిన శిరస్సును తన చేత్తో పట్టుకుని అమ్మవారు మనకు దర్శనమిస్తూ ఉంటుంది.</p>
+            </article>
+            <article class="symbol reveal">
+              <span class="symbol-no">౩</span>
+              <h3>దశమహావిద్యలలో హృదయం వంటి దేవత</h3>
+              <p>ఈ చిన్నమస్తా అమ్మవారు దశమహావిద్యలలో చాలా ముఖ్యమైన దేవత. జీవుడి శరీరంలో గుండె ఎంత ముఖ్యమో, దశమహావిద్య దేవతలలో చిన్నమస్తా దేవి అంత ప్రధానం. ఎందుకంటే తన రక్తాన్ని తానే తాగే తత్వం కలిగిన ఏకైక దేవత ఈమె.</p>
+              <p>ఏ విధంగా అయితే ఆమె రక్తం ఊర్ధ్వముఖంగా ప్రయాణం చేస్తుందో, అదే విధంగా సాధనలో సాధకుడికి అమ్మవారి తేజస్సు ఊర్ధ్వముఖంగా ప్రయాణం చేస్తూ ఉంటుంది. మనిషి శరీరంలో గుండె కూడా ఇదే తత్వం కలిగి ఉంది – తాను వదిలిపెట్టిన రక్తాన్ని వేరే అవయవాలకు పంచుతూ, మళ్లీ తానే స్వీకరిస్తూ ఉంటుంది.</p>
+            </article>
+          </div>
+
+          <p class="siddhas reveal">కుండలినీ శక్తిని మేల్కొల్పడానికి అమ్మవారి ఆరాధన చాలా ముఖ్యమైనది. రామకృష్ణ పరమహంస, వివేకానందుల వంటి ఎంతోమంది సిద్ధులు చిన్నమస్తా అమ్మవారిని ఉపాసన చేసి కపాల మోక్ష ప్రాప్తి పొందారు.</p>
         </div>
-        <div class="gallery-grid">
-          <button class="gallery-item gallery-item-large" type="button" data-full="images/images.jpg" data-caption="The decorated shrine">
-            <img src="images/images.jpg" alt="The decorated shrine of Goddess Chinnamasta" loading="lazy">
-            <span class="gallery-caption">The decorated shrine <span aria-hidden="true">↗</span></span>
-          </button>
-          <button class="gallery-item" type="button" data-full="images/images%20(1).jpg" data-caption="Festival decorations">
-            <img src="images/images%20(1).jpg" alt="The shrine decorated for a festival, with Telugu text" loading="lazy">
-            <span class="gallery-caption">Festival decorations <span aria-hidden="true">↗</span></span>
-          </button>
-          <button class="gallery-item" type="button" data-full="images/images%20(2).jpg" data-caption="Visitors at the shrine">
-            <img src="images/images%20(2).jpg" alt="Two visitors standing in front of the temple shrine" loading="lazy">
-            <span class="gallery-caption">Visitors at the shrine <span aria-hidden="true">↗</span></span>
-          </button>
-          <button class="gallery-item gallery-item-portrait" type="button" data-full="images/temple-banner.png" data-caption="The shrine decorated with garlands and lamps">
-            <img src="images/temple-banner.png" alt="Chinnamasta shrine decorated with garlands and lamps, with Telugu temple lettering" loading="lazy">
-            <span class="gallery-caption">The shrine in evening light <span aria-hidden="true">↗</span></span>
-          </button>
-          <button class="gallery-item gallery-item-portrait" type="button" data-full="images/images%20(3).jpg" data-caption="A devotional poster of the shrine">
-            <img src="images/images%20(3).jpg" alt="Devotional poster showing the decorated shrine and Telugu text" loading="lazy">
-            <span class="gallery-caption">A devotional poster <span aria-hidden="true">↗</span></span>
-          </button>
-          <button class="gallery-item gallery-item-portrait" type="button" data-full="images/images%20(4).jpg" data-caption="Prayer beside the decorated shrine">
-            <img src="images/images%20(4).jpg" alt="Devotee seated beside the decorated shrine with Telugu text" loading="lazy">
-            <span class="gallery-caption">Prayer beside the shrine <span aria-hidden="true">↗</span></span>
-          </button>
-          <button class="gallery-item gallery-item-portrait" type="button" data-full="images/images%20(5).jpg" data-caption="A devotee in front of the shrine">
-            <img src="images/images%20(5).jpg" alt="Devotee seated in front of the Chinnamasta shrine with Telugu lettering" loading="lazy">
-            <span class="gallery-caption">Devotion at the shrine <span aria-hidden="true">↗</span></span>
-          </button>
-        </div>
-        <p class="gallery-note">Photos provided for Aghor Chinnamasta Mahasamsthan.</p>
       </section>
 
-      <section class="visit-section" id="visit">
-        <div class="section-wrap visit-inner">
-          <div>
-            <p class="eyebrow">We look forward to welcoming you</p>
-            <h2>Come as you are.<br><em>Leave in peace.</em></h2>
+      <!-- BENEFITS -->
+      <section class="benefits section" aria-labelledby="benefits-title">
+        <div class="wrap">
+          <div class="section-head center reveal">
+            <p class="kicker">ఆరాధనతో కలిగే అనుగ్రహం</p>
+            <h2 class="te-title" id="benefits-title">అమ్మవారి సాధన <em>ఫలితాలు</em></h2>
           </div>
-          <div class="visit-details">
-            <h3>Plan your visit</h3>
-            <p>Aghor Chinnamasta Devasthanam<br>FXHW+RFG, Chaparatipalem, Vetamamidi,<br>Paidiputta, Andhra Pradesh 533428</p>
-            <a class="button button-light" id="directions-link" href="https://www.google.com/maps/dir/?api=1&amp;destination=17.4795672%2C81.9962109&amp;dir_action=navigate">Get directions <span aria-hidden="true">↗</span></a>
+          <ul class="benefit-grid">
+            <li class="reveal">అమ్మవారి సాధన వల్ల కుండలినీ శక్తి మేల్కొని, చైతన్యం ఊర్ధ్వముఖంగా ప్రయాణిస్తుంది.</li>
+            <li class="reveal"><strong>అనంత జ్ఞానం</strong> – గతం, వర్తమానం, భవిష్యత్తును చూడగల శక్తి వస్తుంది.</li>
+            <li class="reveal"><strong>సంకల్ప సిద్ధి</strong> – మీరు అన్న మాట నెరవేరుతుంది. “నువ్వు కార్యం సాధిస్తావు” అని చెబితే అది జరుగుతుంది.</li>
+            <li class="reveal">అహంకారాన్ని నాశనం చేస్తుంది.</li>
+            <li class="reveal">ఇంద్రియ నిగ్రహాన్ని ఇస్తుంది.</li>
+            <li class="reveal">కోరికలపై నియంత్రణను ఇస్తుంది.</li>
+            <li class="reveal">రాహు కేతు దోష నివారణకు.</li>
+            <li class="reveal">భార్యాభర్తల వివాదాల నివారణకు.</li>
+            <li class="reveal">వ్యాపార అభివృద్ధికి, జనాకర్షణకు.</li>
+            <li class="reveal">జీవితంలో సద్బుద్ధి కలిగి మోక్షం వైపు పయనం చేసేలా అమ్మవారి ఆరాధన చేస్తూ ఉంటారు.</li>
+            <li class="reveal">ఆత్మత్యాగానికి, పరమ జ్ఞానానికి ప్రతీకగా నిలుస్తుంది.</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- DARSHAN -->
+      <section class="darshan section" id="darshan">
+        <div class="wrap darshan-grid">
+          <div class="reveal">
+            <p class="kicker"><span>04</span> దర్శనానికి రండి</p>
+            <h2>దైవ సన్నిధిలో<br>కొంత <em>సమయం.</em></h2>
+            <p class="muted">దర్శనానికి విచ్చేసి, ప్రశాంతంగా ప్రార్థన చేసుకోండి. అందరికీ స్వాగతం.</p>
+          </div>
+          <div class="timings reveal">
+            <h3>ఆలయ దర్శన వేళలు</h3>
+            <p><span>ఉదయం</span><strong>సమయం జోడించాలి</strong></p>
+            <p><span>సాయంత్రం</span><strong>సమయం జోడించాలి</strong></p>
+            <p class="timing-note">పండుగలు, ప్రత్యేక రోజుల్లో వేళలు మారవచ్చు. బయలుదేరే ముందు వాట్సాప్‌లో మమ్మల్ని సంప్రదించండి.</p>
+            <a class="button button-gold" href="https://wa.me/919966471018" target="_blank" rel="noopener noreferrer">వేళల గురించి అడగండి <span aria-hidden="true">↗</span></a>
+          </div>
+        </div>
+      </section>
+
+      <!-- GALLERY -->
+      <section class="gallery section" id="gallery">
+        <div class="wrap">
+          <div class="section-head split reveal">
+            <div>
+              <p class="kicker"><span>05</span> ఆలయ దృశ్యాలు</p>
+              <h2>ప్రశాంత <em>దృశ్యాలు.</em></h2>
+            </div>
+            <p class="muted">మా పవిత్ర ఆలయం, ఉత్సవాల కొన్ని దృశ్యాలు. పెద్దగా చూడటానికి ఏ ఫోటోనైనా తాకండి.</p>
+          </div>
+          <div class="gallery-grid">
+            <button class="gallery-item gallery-item-tall" type="button" data-full="images/uchchhishta-ganapati.jpg" data-caption="శ్రీ ఉచ్ఛిష్ట గణపతి">
+              <img src="images/uchchhishta-ganapati.jpg" alt="పూలమాలలు, పట్టు వస్త్రాలతో అలంకరించిన శ్రీ ఉచ్ఛిష్ట గణపతి విగ్రహం" loading="lazy">
+              <span class="gallery-caption">శ్రీ ఉచ్ఛిష్ట గణపతి</span>
+            </button>
+            <button class="gallery-item" type="button" data-full="images/images.jpg" data-caption="అలంకరించిన గర్భాలయం">
+              <img src="images/images.jpg" alt="అలంకరించిన శ్రీ చిన్నమస్తా దేవి గర్భాలయం" loading="lazy">
+              <span class="gallery-caption">అలంకరించిన గర్భాలయం</span>
+            </button>
+            <button class="gallery-item" type="button" data-full="images/images%20(4).jpg" data-caption="అమ్మవారి సన్నిధిలో పూజ">
+              <img src="images/images%20(4).jpg" alt="అలంకరించిన గర్భాలయం పక్కన కూర్చుని పూజ చేస్తున్న భక్తుడు" loading="lazy">
+              <span class="gallery-caption">అమ్మవారి సన్నిధిలో పూజ</span>
+            </button>
+            <button class="gallery-item" type="button" data-full="images/images%20(1).jpg" data-caption="ఉత్సవ అలంకరణ">
+              <img src="images/images%20(1).jpg" alt="ఉత్సవం కోసం అలంకరించిన గర్భాలయం" loading="lazy">
+              <span class="gallery-caption">ఉత్సవ అలంకరణ</span>
+            </button>
+            <button class="gallery-item" type="button" data-full="images/images%20(3).jpg" data-caption="భక్తి పోస్టర్">
+              <img src="images/images%20(3).jpg" alt="అలంకరించిన గర్భాలయంతో భక్తి పోస్టర్" loading="lazy">
+              <span class="gallery-caption">భక్తి పోస్టర్</span>
+            </button>
+            <button class="gallery-item" type="button" data-full="images/images%20(2).jpg" data-caption="ఆలయంలో భక్తులు">
+              <img src="images/images%20(2).jpg" alt="గర్భాలయం ఎదుట నిలబడిన ఇద్దరు భక్తులు" loading="lazy">
+              <span class="gallery-caption">ఆలయంలో భక్తులు</span>
+            </button>
+            <button class="gallery-item" type="button" data-full="images/images%20(5).jpg" data-caption="అమ్మవారి ఎదుట భక్తుడు">
+              <img src="images/images%20(5).jpg" alt="శ్రీ చిన్నమస్తా దేవి ఎదుట కూర్చున్న భక్తుడు" loading="lazy">
+              <span class="gallery-caption">అమ్మవారి ఎదుట భక్తుడు</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- VISIT -->
+      <section class="visit" id="visit">
+        <div class="wrap visit-grid">
+          <div class="visit-info reveal">
+            <p class="kicker"><span>06</span> మమ్మల్ని సందర్శించండి</p>
+            <h2>మీరు ఎలా ఉన్నా రండి.<br><em>ప్రశాంతతతో వెళ్ళండి.</em></h2>
+            <address>
+              <strong>శ్రీ అఘోర్ చిన్నమస్తా దేవస్థానం</strong><br>
+              చాపరాతిపాలెం, వేటమామిడి,<br>
+              పైడిపుట్ట, ఆంధ్రప్రదేశ్ 533428
+            </address>
+            <div class="visit-actions">
+              <a class="button button-gold" id="directions-link" href="https://www.google.com/maps/dir/?api=1&amp;destination=17.4795672%2C81.9962109&amp;dir_action=navigate">దారి చూడండి <span aria-hidden="true">↗</span></a>
+              <a class="button button-ghost" href="https://wa.me/919966471018" target="_blank" rel="noopener noreferrer">వాట్సాప్ చేయండి</a>
+            </div>
+          </div>
+          <div class="map reveal">
+            <iframe title="శ్రీ అఘోర్ చిన్నమస్తా దేవస్థానం మ్యాప్" src="https://www.google.com/maps?q=17.4795672,81.9962109&amp;z=15&amp;output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
           </div>
         </div>
       </section>
     </main>
 
     <footer class="site-footer">
-      <a class="brand footer-brand" href="#home">
-        <span class="brand-mark" aria-hidden="true">ॐ</span>
-        <span class="brand-name">Aghor Chinnamasta<br><strong>Mahasamsthan</strong></span>
-      </a>
-      <p>May peace and grace be with you.</p>
-      <nav class="social-links" aria-label="Social media">
-        <span class="social-label">Follow us</span>
-        <a href="https://www.facebook.com/210642748796339/" aria-label="Facebook" target="_blank" rel="noopener noreferrer">
-          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M13.5 21v-8h2.8l.4-3h-3.2V8.1c0-.9.3-1.5 1.6-1.5h1.7V3.9c-.3 0-1.3-.1-2.5-.1-2.5 0-4.2 1.5-4.2 4.3V10H7.3v3h2.8v8h3.4Z"/></svg>
-          <span>Facebook</span>
-        </a>
-        <a href="https://www.instagram.com/chinnamastamahasamsthan" aria-label="Instagram" target="_blank" rel="noopener noreferrer">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
-            <rect x="3" y="3" width="18" height="18" rx="5"/>
-            <circle cx="12" cy="12" r="4"/>
-            <circle cx="17.5" cy="6.5" r=".7" fill="currentColor" stroke="none"/>
-          </svg>
-          <span>Instagram</span>
-        </a>
-      </nav>
-      <span class="copyright">© <span id="year"></span> Aghor Chinnamasta Mahasamsthan</span>
+      <div class="wrap footer-grid">
+        <div>
+          <a class="brand" href="#home">
+            <span class="brand-mark" aria-hidden="true">ॐ</span>
+            <span class="brand-name">అఘోర్ చిన్నమస్తా<br><strong>మహాసంస్థానం</strong></span>
+          </a>
+          <p class="footer-blessing">మీకు శాంతి, అమ్మవారి అనుగ్రహం కలుగుగాక.</p>
+          <p class="footer-telugu">|| జై చిన్నమస్తా దేవి ||</p>
+        </div>
+        <nav class="footer-links" aria-label="ఫుటర్ మెనూ">
+          <h3>విభాగాలు</h3>
+          <a href="#about">మా గురించి</a>
+          <a href="#donate">ఆలయ నిర్మాణం</a>
+          <a href="#history">చరిత్ర</a>
+          <a href="#darshan">దర్శనం</a>
+          <a href="#gallery">ఫోటోలు</a>
+          <a href="#visit">సందర్శన</a>
+        </nav>
+        <div class="footer-connect">
+          <h3>మమ్మల్ని అనుసరించండి</h3>
+          <nav class="social-links" aria-label="సోషల్ మీడియా">
+            <a href="https://www.facebook.com/210642748796339/" target="_blank" rel="noopener noreferrer">
+              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M13.5 21v-8h2.8l.4-3h-3.2V8.1c0-.9.3-1.5 1.6-1.5h1.7V3.9c-.3 0-1.3-.1-2.5-.1-2.5 0-4.2 1.5-4.2 4.3V10H7.3v3h2.8v8h3.4Z"/></svg>
+              <span>ఫేస్‌బుక్</span>
+            </a>
+            <a href="https://www.instagram.com/chinnamastamahasamsthan" target="_blank" rel="noopener noreferrer">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".7" fill="currentColor" stroke="none"/></svg>
+              <span>ఇన్‌స్టాగ్రామ్</span>
+            </a>
+            <a href="https://wa.me/919966471018" target="_blank" rel="noopener noreferrer">
+              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12.04 2a9.9 9.9 0 0 0-8.5 15l-1.4 5 5.1-1.3A9.9 9.9 0 1 0 12.04 2Zm0 18.1a8.2 8.2 0 0 1-4.2-1.15l-.3-.18-3 .8.8-2.95-.2-.3a8.2 8.2 0 1 1 6.9 3.78Zm4.5-6.1c-.25-.12-1.46-.72-1.69-.8-.22-.08-.39-.12-.55.12-.17.25-.64.8-.78.97-.14.17-.29.19-.54.06-.25-.12-1.04-.38-1.98-1.22-.73-.65-1.23-1.46-1.37-1.7-.14-.25-.02-.38.11-.5.11-.11.25-.29.37-.43.12-.14.17-.25.25-.41.08-.17.04-.31-.02-.43-.06-.12-.55-1.34-.76-1.83-.2-.48-.4-.42-.55-.42h-.47c-.17 0-.43.06-.66.31-.22.25-.86.84-.86 2.05s.88 2.38 1 2.54c.12.17 1.73 2.64 4.2 3.7.59.25 1.04.4 1.4.52.59.19 1.12.16 1.55.1.47-.07 1.46-.6 1.66-1.18.2-.58.2-1.07.15-1.18-.06-.1-.23-.16-.48-.29Z"/></svg>
+              <span>వాట్సాప్</span>
+            </a>
+          </nav>
+        </div>
+      </div>
+      <p class="copyright">© <span id="year"></span> శ్రీ అఘోర్ చిన్నమస్తా మహాసంస్థానం</p>
     </footer>
 
-    <a class="whatsapp-button" href="https://wa.me/919966471018" target="_blank" rel="noopener noreferrer" aria-label="Chat with us on WhatsApp">
+    <a class="whatsapp-button" href="https://wa.me/919966471018" target="_blank" rel="noopener noreferrer" aria-label="వాట్సాప్‌లో మాతో మాట్లాడండి">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.52 3.48A11.86 11.86 0 0 0 12.06 0C5.48 0 .12 5.36.12 11.94c0 2.1.55 4.15 1.59 5.96L0 24l6.25-1.64a11.9 11.9 0 0 0 5.8 1.48h.01C18.64 23.84 24 18.48 24 11.9a11.85 11.85 0 0 0-3.48-8.42ZM12.06 21.8h-.01a9.9 9.9 0 0 1-5.04-1.38l-.36-.21-3.71.97.99-3.62-.24-.37a9.87 9.87 0 0 1-1.52-5.25c0-5.47 4.45-9.92 9.93-9.92a9.86 9.86 0 0 1 7.02 2.91 9.87 9.87 0 0 1 2.9 7.03c0 5.47-4.45 9.92-9.96 9.92Zm5.45-7.43c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.47-2.4-1.48-.88-.78-1.48-1.75-1.66-2.05-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.03-.52-.07-.15-.67-1.62-.92-2.21-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.08-.8.37-.27.3-1.04 1.02-1.04 2.48s1.07 2.87 1.22 3.07c.15.2 2.1 3.2 5.08 4.49.71.3 1.26.49 1.69.62.71.23 1.36.2 1.87.12.57-.08 1.76-.72 2.01-1.42.25-.7.25-1.3.17-1.42-.07-.13-.27-.2-.57-.35Z"/></svg>
-      <span>Chat with us</span>
+      <span>మాతో చాట్ చేయండి</span>
     </a>
 
-    <dialog class="lightbox" aria-label="Gallery image">
-      <button class="lightbox-close" type="button" aria-label="Close image">×</button>
-      <img src="" alt="">
-      <p></p>
+    <dialog class="lightbox" aria-label="ఫోటో">
+      <button class="lightbox-close" type="button" aria-label="మూసివేయండి">×</button>
+      <button class="lightbox-nav prev" type="button" aria-label="మునుపటి ఫోటో">‹</button>
+      <figure>
+        <img src="" alt="">
+        <figcaption></figcaption>
+      </figure>
+      <button class="lightbox-nav next" type="button" aria-label="తరువాతి ఫోటో">›</button>
     </dialog>
   </body>
 </html>
