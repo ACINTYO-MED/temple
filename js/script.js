@@ -65,41 +65,43 @@ if (directionsLink && isAndroidChrome) {
 
 /* Gallery lightbox with previous / next */
 const lightbox = document.querySelector('.lightbox');
-const lightboxImage = lightbox.querySelector('img');
-const lightboxCaption = lightbox.querySelector('figcaption');
-const galleryItems = [...document.querySelectorAll('.gallery-item')];
-let current = 0;
+if (lightbox) {
+  const lightboxImage = lightbox.querySelector('img');
+  const lightboxCaption = lightbox.querySelector('figcaption');
+  const galleryItems = [...document.querySelectorAll('.gallery-item')];
+  let current = 0;
 
-const showImage = (index) => {
-  current = (index + galleryItems.length) % galleryItems.length;
-  const item = galleryItems[current];
-  lightboxImage.src = item.dataset.full;
-  lightboxImage.alt = item.querySelector('img').alt;
-  lightboxCaption.textContent = `${item.dataset.caption}  ·  ${current + 1} / ${galleryItems.length}`;
-};
+  const showImage = (index) => {
+    current = (index + galleryItems.length) % galleryItems.length;
+    const item = galleryItems[current];
+    lightboxImage.src = item.dataset.full;
+    lightboxImage.alt = item.querySelector('img').alt;
+    lightboxCaption.textContent = `${item.dataset.caption}  ·  ${current + 1} / ${galleryItems.length}`;
+  };
 
-galleryItems.forEach((item, index) => {
-  item.addEventListener('click', () => {
-    showImage(index);
-    lightbox.showModal();
+  galleryItems.forEach((item, index) => {
+    item.addEventListener('click', () => {
+      showImage(index);
+      lightbox.showModal();
+    });
   });
-});
-lightbox.querySelector('.lightbox-close').addEventListener('click', () => lightbox.close());
-lightbox.querySelector('.prev').addEventListener('click', () => showImage(current - 1));
-lightbox.querySelector('.next').addEventListener('click', () => showImage(current + 1));
-lightbox.addEventListener('click', (event) => {
-  if (event.target === lightbox) lightbox.close();
-});
-lightbox.addEventListener('keydown', (event) => {
-  if (event.key === 'ArrowLeft') showImage(current - 1);
-  if (event.key === 'ArrowRight') showImage(current + 1);
-});
+  lightbox.querySelector('.lightbox-close').addEventListener('click', () => lightbox.close());
+  lightbox.querySelector('.prev').addEventListener('click', () => showImage(current - 1));
+  lightbox.querySelector('.next').addEventListener('click', () => showImage(current + 1));
+  lightbox.addEventListener('click', (event) => {
+    if (event.target === lightbox) lightbox.close();
+  });
+  lightbox.addEventListener('keydown', (event) => {
+    if (event.key === 'ArrowLeft') showImage(current - 1);
+    if (event.key === 'ArrowRight') showImage(current + 1);
+  });
 
-let touchStartX = 0;
-lightbox.addEventListener('touchstart', (event) => { touchStartX = event.touches[0].clientX; }, { passive: true });
-lightbox.addEventListener('touchend', (event) => {
-  const delta = event.changedTouches[0].clientX - touchStartX;
-  if (Math.abs(delta) > 50) showImage(current + (delta < 0 ? 1 : -1));
-});
+  let touchStartX = 0;
+  lightbox.addEventListener('touchstart', (event) => { touchStartX = event.touches[0].clientX; }, { passive: true });
+  lightbox.addEventListener('touchend', (event) => {
+    const delta = event.changedTouches[0].clientX - touchStartX;
+    if (Math.abs(delta) > 50) showImage(current + (delta < 0 ? 1 : -1));
+  });
+}
 
 document.querySelector('#year').textContent = new Date().getFullYear();
