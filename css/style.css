@@ -194,7 +194,11 @@ h2 em { color: #a9523a; font-weight: 500; }
 .akhada { background: var(--sand); }
 .akhada p, .akhada dd, .akhada li span { color: #5e514c; font-size: 1rem; line-height: 1.95; }
 .akhada-intro { margin-bottom: 3.5rem; }
-.akhada-intro > p { max-width: 860px; margin: 0 0 2.4rem; font-size: 1.08rem; }
+.akhada-intro > p { max-width: 860px; margin: 0 0 1.2rem; font-size: 1.05rem; }
+.akhada-intro blockquote { max-width: 860px; margin: 0 0 1.2rem; padding: 1rem 1.3rem; border-left: 3px solid var(--saffron); border-radius: 0 10px 10px 0; color: var(--wine); background: rgba(255,255,255,.6); font-family: var(--te-serif); font-size: 1.08rem; line-height: 1.9; }
+.akhada-intro strong { color: var(--wine); }
+.akhada-intro .disciples { max-width: 860px; margin: 0 0 2.4rem; }
+.akhada-intro .disciples li { background: white; }
 .lineage { display: flex; flex-wrap: wrap; gap: .8rem; margin: 0; padding: 0; list-style: none; }
 .lineage li { position: relative; display: flex; flex-direction: column; justify-content: center; min-width: 170px; padding: 1rem 1.4rem; border: 1px solid #dcc3a6; border-radius: 14px; background: rgba(255,255,255,.6); }
 .lineage li:not(:last-child)::after { position: absolute; top: 50%; right: -.75rem; z-index: 1; color: var(--saffron); content: '\203A'; font-size: 1.3rem; transform: translateY(-50%); }
@@ -280,6 +284,23 @@ h2 em { color: #a9523a; font-weight: 500; }
 .pir-current strong { color: var(--gold); font-size: 1.2rem; font-weight: 600; }
 .pir-current em { padding: .2rem .9rem; border-radius: 2rem; color: var(--wine-deep); background: var(--gold-soft); font-size: .85rem; font-style: normal; font-weight: 600; }
 
+/* ---------- Page banner (inner pages) ---------- */
+.page-sub { max-width: 640px; margin: 1.4rem auto 0; color: #ead9d2; font-size: 1.1rem; line-height: 1.9; }
+
+/* ---------- Home: explore cards ---------- */
+.explore { background: var(--sand); }
+.explore-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.2rem; margin: 0; padding: 0; list-style: none; }
+.explore-card a { display: flex; height: 100%; flex-direction: column; gap: .6rem; padding: 2rem 1.8rem; border: 1px solid var(--line); border-radius: 20px; background: white; text-decoration: none; transition: transform .25s, box-shadow .25s, border-color .25s; }
+.explore-card a:hover, .explore-card a:focus-visible { border-color: var(--gold); box-shadow: 0 18px 40px rgba(91, 23, 36, .1); transform: translateY(-4px); }
+.explore-card h3 { margin: 0; color: var(--wine); font-family: var(--te-serif); font-size: 1.3rem; font-weight: 600; line-height: 1.5; }
+.explore-card p { flex: 1; margin: 0; color: var(--muted); font-size: .96rem; line-height: 1.85; }
+.explore-go { margin-top: .6rem; color: var(--saffron); font-size: .92rem; font-weight: 600; }
+.explore-card.featured { grid-column: span 2; }
+.explore-card.featured a { justify-content: center; padding: 2.6rem 2.4rem; border: 0; color: white; background: linear-gradient(135deg, var(--wine) 0%, var(--wine-deep) 100%); box-shadow: 0 24px 55px rgba(91, 23, 36, .25); }
+.explore-card.featured h3 { color: var(--gold); font-size: 1.7rem; }
+.explore-card.featured p { flex: 0; color: #ead9d2; font-size: 1.02rem; }
+.explore-card.featured .explore-go { align-self: flex-start; padding: .7rem 1.3rem; border-radius: 3rem; color: var(--wine-deep); background: var(--gold-soft); }
+
 /* ---------- Darshan ---------- */
 .darshan-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5rem; align-items: center; }
 .darshan .muted { max-width: 380px; margin-top: 1.4rem; }
@@ -310,7 +331,6 @@ h2 em { color: #a9523a; font-weight: 500; }
 .special li span { color: #ead9d2; font-size: 1rem; line-height: 1.8; }
 
 /* ---------- Gallery ---------- */
-.gallery { padding-top: 0; }
 .gallery-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.1rem; }
 .gallery-item-tall { grid-row: span 2; }
 .gallery-item-tall img { height: 100%; aspect-ratio: auto; object-position: center 60%; }
@@ -368,6 +388,7 @@ h2 em { color: #a9523a; font-weight: 500; }
 
 /* ---------- Responsive ---------- */
 @media (max-width: 1020px) {
+  .explore-grid { grid-template-columns: 1fr 1fr; }
   .symbols { grid-template-columns: 1fr; }
   .about-grid { gap: 3rem; }
 }
@@ -429,6 +450,7 @@ h2 em { color: #a9523a; font-weight: 500; }
   .schedule li { grid-template-columns: 5.6rem 1fr; gap: 1.2rem; }
   .schedule li::before { left: calc(5.6rem - 5px); }
   .schedule time { font-size: .85rem; }
+  .page-sub { font-size: 1rem; }
   .story { padding: 3rem 0; }
   .story-side { position: static; }
   .streams { padding: 2.4rem 1.4rem; }
@@ -442,6 +464,8 @@ h2 em { color: #a9523a; font-weight: 500; }
 }
 
 @media (max-width: 480px) {
+  .explore-grid { grid-template-columns: 1fr; }
+  .explore-card.featured { grid-column: auto; }
   .pillars li { padding: 1.3rem 1.1rem; }
   .pillars strong { font-size: 1.2rem; }
   .history p { font-size: .98rem; }
