@@ -49,7 +49,9 @@ main.admin-wrap { padding: 2rem 0 4rem; }
 .pick { position: relative; display: flex; align-items: center; justify-content: center; gap: .6rem; padding: 1.1rem 1rem; border-radius: 14px; color: white; background: var(--wine, #5b1724); font-weight: 600; cursor: pointer; }
 .pick:hover { background: #6e1f2e; }
 .pick:focus-within { outline: 3px solid var(--gold); outline-offset: 2px; }
-.pick input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+/* The real file chooser covers the whole button, so a tap lands on it directly
+   (some phone browsers do not pass a tap on a label through to a hidden chooser). */
+.pick input { position: absolute; inset: 0; z-index: 2; width: 100%; height: 100%; margin: 0; padding: 0; opacity: 0; cursor: pointer; }
 .pick svg { width: 1.5rem; height: 1.5rem; fill: var(--gold-soft, #f4d7b1); }
 .drop { position: relative; display: flex; flex-direction: column; align-items: center; gap: .4rem; padding: 2rem 1rem; border: 2px dashed #dcc3a6; border-radius: 16px; color: var(--wine); text-align: center; background: #fffaf3; cursor: pointer; }
 .drop.is-over { border-color: var(--saffron); background: #fdf0e1; }
