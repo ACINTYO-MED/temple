@@ -7,6 +7,8 @@ export const firebaseConfig = {
   authDomain: "temple-6ec93.firebaseapp.com",
   projectId: "temple-6ec93",
   storageBucket: "temple-6ec93.firebasestorage.app",
+  // Realtime Database address (Firebase console → Realtime Database → Data, shown at the top).
+  databaseURL: "https://temple-6ec93-default-rtdb.asia-southeast1.firebasedatabase.app",
   messagingSenderId: "982658797836",
   appId: "1:982658797836:web:be213d223753556897b929", // Provided after registering
 };

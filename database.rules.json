@@ -1,0 +1,13 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "config": {
+      "github": {
+        ".read": "auth != null",
+        ".write": "auth != null",
+        ".validate": "newData.hasChildren(['token']) && newData.child('token').isString() && newData.child('token').val().length < 400"
+      }
+    }
+  }
+}

@@ -1,7 +1,7 @@
 /* Admin page: Firebase login, then uploads to GitHub.
-   Firebase only checks the email and password (no database). Who may log in is
-   managed in Firebase console → Authentication → Users. The GitHub key is saved
-   once per device, in that browser only. */
+   Who may log in is managed in Firebase console → Authentication → Users.
+   The GitHub key is saved once in the Firebase Realtime Database (config/github)
+   and used by every logged-in admin; see database.rules.json. */
 
 import { firebaseConfig } from './firebase-config.js';
 
@@ -19,7 +19,9 @@ const $ = (selector) => document.querySelector(selector);
 
 let fb = {};
 let auth;
+let db;
 let githubToken = '';
+let keyWhere = '';
 let queue = [];
 let busy = false;
 
@@ -83,29 +85,95 @@ async function boot() {
     return;
   }
   try {
-    const [appModule, authModule] = await Promise.all([
+    const [appModule, authModule, databaseModule] = await Promise.all([
       import(`${FIREBASE}/firebase-app.js`),
       import(`${FIREBASE}/firebase-auth.js`),
+      import(`${FIREBASE}/firebase-database.js`),
     ]);
-    fb = { ...appModule, ...authModule };
-    auth = fb.getAuth(fb.initializeApp(firebaseConfig));
-    fb.onAuthStateChanged(auth, onUser);
+    fb = { ...appModule, ...authModule, ...databaseModule };
+    const app = fb.initializeApp(firebaseConfig);
+    auth = fb.getAuth(app);
+    if (firebaseConfig.databaseURL) {
+      try { db = fb.getDatabase(app); } catch { db = null; }
+    }
+    fb.onAuthStateChanged(auth, (user) => { onUser(user); });
   } catch {
     setStatus($('#boot-status'), 'Firebase లోడ్ కాలేదు. ఇంటర్నెట్ కనెక్షన్ చూసి పేజీని రీఫ్రెష్ చేయండి.', 'error');
   }
 }
 
-function onUser(user) {
-  $('#boot-status').hidden = true;
+const withTimeout = (promise, ms) => Promise.race([
+  promise,
+  new Promise((_, reject) => setTimeout(() => reject(Object.assign(new Error('timeout'), { code: 'timeout' })), ms)),
+]);
+
+/* ---------- GitHub key: saved once in Firebase, used by every admin ----------
+   Firebase Realtime Database, path config/github (free plan, no card needed).
+   If the database is not created yet, the key is kept on this device instead,
+   so uploads still work. */
+
+const sharedKeyRef = () => fb.ref(db, 'config/github');
+
+async function readSharedKey() {
+  if (!db) return { ok: false, token: '' };
+  try {
+    const snapshot = await withTimeout(fb.get(sharedKeyRef()), 10000);
+    return { ok: true, token: (snapshot.exists() && snapshot.val().token) || '' };
+  } catch {
+    return { ok: false, token: '' };
+  }
+}
+
+async function saveSharedKey(token) {
+  if (!db) return false;
+  try {
+    await withTimeout(fb.set(sharedKeyRef(), {
+      token, updatedAt: fb.serverTimestamp(), updatedBy: auth.currentUser.email,
+    }), 10000);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function useKey(token, where) {
+  githubToken = token;
+  keyWhere = where;
+  $('#key-where').textContent = where === 'shared'
+    ? '✓ GitHub కీ Firebase లో సేవ్ అయి ఉంది. అందరు అడ్మిన్లు ఏ పరికరం నుండైనా కీ లేకుండా అప్‌లోడ్ చేయవచ్చు.'
+    : '✓ GitHub కీ ఈ పరికరంలో మాత్రమే ఉంది (Firebase డేటాబేస్ ఇంకా తయారు చేయలేదు).';
+}
+
+async function onUser(user) {
   $('#who').hidden = !user;
   $('#logout').hidden = !user;
   if (!user) {
+    $('#boot-status').hidden = true;
     showOnly('#login-panel');
     return;
   }
   $('#who').textContent = user.email;
-  githubToken = localStorage.getItem(KEY_STORE) || sessionStorage.getItem(KEY_STORE) || '';
-  if (!githubToken) {
+  showOnly(null);
+  $('#boot-status').hidden = false;
+  setStatus($('#boot-status'), 'లోడ్ అవుతోంది…');
+
+  const shared = await readSharedKey();
+  const deviceKey = localStorage.getItem(KEY_STORE) || '';
+  $('#boot-status').hidden = true;
+
+  if (shared.token) {
+    useKey(shared.token, 'shared');
+    localStorage.removeItem(KEY_STORE);
+  } else if (deviceKey) {
+    // A key saved on this device earlier: share it so other admins need nothing.
+    if (shared.ok && await saveSharedKey(deviceKey)) {
+      localStorage.removeItem(KEY_STORE);
+      useKey(deviceKey, 'shared');
+    } else {
+      useKey(deviceKey, 'device');
+    }
+  } else {
+    githubToken = '';
     showOnly('#key-panel');
     return;
   }
@@ -141,12 +209,7 @@ $('#forgot').addEventListener('click', async () => {
   }
 });
 
-$('#logout').addEventListener('click', () => {
-  sessionStorage.removeItem(KEY_STORE); // a key not marked "remember" goes with the session
-  fb.signOut(auth);
-});
-
-/* ---------- GitHub key on this device ---------- */
+$('#logout').addEventListener('click', () => fb.signOut(auth));
 
 $('#key-save').addEventListener('click', async () => {
   const status = $('#key-status');
@@ -163,24 +226,24 @@ $('#key-save').addEventListener('click', async () => {
     setStatus(status, githubMessage(err.status ? err : Object.assign(err, { network: true })), 'error');
     return;
   }
-  localStorage.removeItem(KEY_STORE);
-  sessionStorage.removeItem(KEY_STORE);
-  ($('#remember').checked ? localStorage : sessionStorage).setItem(KEY_STORE, token);
-  githubToken = token;
+  setStatus(status, 'సేవ్ చేస్తున్నాం…');
+  if (await saveSharedKey(token)) {
+    localStorage.removeItem(KEY_STORE);
+    useKey(token, 'shared');
+  } else {
+    localStorage.setItem(KEY_STORE, token);
+    useKey(token, 'device');
+  }
   $('#key-input').value = '';
   setStatus(status, '');
   showOnly('#app');
   openTab('upload');
+  setStatus($('#upload-status'), keyWhere === 'shared'
+    ? 'కీ సేవ్ అయింది. ఇకపై అందరు అడ్మిన్లు ఏ పరికరం నుండైనా నేరుగా అప్‌లోడ్ చేయవచ్చు.'
+    : 'కీ ఈ పరికరంలో మాత్రమే సేవ్ అయింది. అందరికీ పనిచేయాలంటే Firebase డేటాబేస్ తయారు చేయండి (FIREBASE-SETUP.md).', 'success');
 });
 
 $('#key-change').addEventListener('click', () => showOnly('#key-panel'));
-
-$('#key-forget').addEventListener('click', () => {
-  localStorage.removeItem(KEY_STORE);
-  sessionStorage.removeItem(KEY_STORE);
-  githubToken = '';
-  showOnly('#key-panel');
-});
 
 /* ---------- GitHub API ---------- */
 

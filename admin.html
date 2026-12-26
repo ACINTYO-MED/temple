@@ -57,9 +57,8 @@
       <!-- GitHub key, once per device -->
       <section class="panel" id="key-panel" hidden>
         <h2>ఒక్కసారి మాత్రమే: GitHub కీ</h2>
-        <p class="hint">అప్‌లోడ్‌లు వెబ్‌సైట్‌లో సేవ్ కావడానికి GitHub కీ అవసరం. ఈ పరికరంలో ఒక్కసారి పెడితే చాలు. కీ ఈ బ్రౌజర్‌లో మాత్రమే ఉంటుంది.</p>
+        <p class="hint">అప్‌లోడ్‌లు వెబ్‌సైట్‌లో సేవ్ కావడానికి GitHub కీ అవసరం. ఒక్కసారి పెడితే చాలు: Firebase లో సేవ్ అవుతుంది, అందరు అడ్మిన్లు ఏ పరికరం నుండైనా వాడతారు. లాగిన్ అయినవారికి మాత్రమే కనిపిస్తుంది.</p>
         <label class="field"><span>GitHub కీ</span><input id="key-input" type="password" autocomplete="off" spellcheck="false" placeholder="github_pat_…"></label>
-        <label class="check"><input id="remember" type="checkbox" checked> ఈ పరికరంలో గుర్తుంచుకో (ఇతరులు వాడే కంప్యూటర్ అయితే తీసివేయండి)</label>
         <button class="btn" id="key-save" type="button">కీ సేవ్ చేయండి</button>
         <p class="status" id="key-status" role="status"></p>
         <details class="how">
@@ -119,10 +118,9 @@
         <!-- Settings -->
         <section class="panel tab-panel" id="tab-settings" hidden>
           <h2>సెట్టింగ్స్</h2>
-          <p class="ok">✓ ఈ పరికరంలో GitHub కీ సేవ్ అయి ఉంది.</p>
+          <p class="ok" id="key-where"></p>
           <div class="row">
             <button class="btn btn-quiet" id="key-change" type="button">కొత్త కీ పెట్టండి</button>
-            <button class="btn btn-quiet" id="key-forget" type="button">ఈ పరికరం నుండి కీ తీసేయండి</button>
           </div>
           <p class="hint spaced">అడ్మిన్లను చేర్చడానికి లేదా తీసేయడానికి: Firebase console → Authentication → Users. అక్కడ ఉన్నవారు మాత్రమే లాగిన్ అవ్వగలరు.</p>
         </section>
