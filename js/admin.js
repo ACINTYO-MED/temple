@@ -1,0 +1,482 @@
+/* Upload page: saves photos and videos straight to the website's GitHub repository.
+   The key is typed in by the person uploading and kept only in their browser. */
+
+const REPO = 'ACINTYO-MED/temple';
+const BRANCH = 'main';
+const API = `https://api.github.com/repos/${REPO}`;
+const KEY_STORE = 'temple-upload-key';
+const MAX_VIDEO_MB = 50;
+const WARN_VIDEO_MB = 25;
+const MAX_IMAGE_SIDE = 1600;
+const VIDEO_TYPES = ['video/mp4', 'video/webm', 'video/quicktime'];
+
+const $ = (selector) => document.querySelector(selector);
+let token = localStorage.getItem(KEY_STORE) || sessionStorage.getItem(KEY_STORE) || '';
+let queue = [];
+let busy = false;
+
+/* ---------- small helpers ---------- */
+
+const setStatus = (el, text, kind = '') => {
+  el.className = `status ${kind}`.trim();
+  el.textContent = text;
+};
+
+const formatMB = (bytes) => `${(bytes / 1048576).toFixed(1)} MB`;
+
+const makeStamp = () => {
+  const d = new Date();
+  const pad = (n) => String(n).padStart(2, '0');
+  const rand = Math.random().toString(36).slice(2, 6);
+  return `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}-${pad(d.getHours())}${pad(d.getMinutes())}${pad(d.getSeconds())}-${rand}`;
+};
+
+const today = () => new Date().toISOString().slice(0, 10);
+
+const explain = (err) => {
+  if (err.status === 401) return 'కీ సరైనది కాదు లేదా గడువు ముగిసింది. కొత్త కీ పెట్టండి.';
+  if (err.status === 403 || err.status === 404) return 'ఈ కీకి అప్‌లోడ్ అనుమతి లేదు. కీలో "temple" రిపాజిటరీ, Contents: Read and write ఉన్నాయో చూడండి.';
+  if (err.status === 413 || err.status === 422) return `GitHub ఈ ఫైల్‌ను తీసుకోలేదు (${err.detail || err.status}). ఫైల్ చిన్నదిగా చేసి మళ్లీ ప్రయత్నించండి.`;
+  if (err.network) return 'ఇంటర్నెట్ కనెక్షన్ చూసి మళ్లీ ప్రయత్నించండి.';
+  return `సమస్య వచ్చింది: ${err.detail || err.message}`;
+};
+
+/* ---------- GitHub API ---------- */
+
+const headers = () => ({
+  Accept: 'application/vnd.github+json',
+  Authorization: `Bearer ${token}`,
+  'X-GitHub-Api-Version': '2022-11-28',
+});
+
+async function gh(path, options = {}) {
+  let response;
+  try {
+    response = await fetch(API + path, {
+      ...options,
+      cache: 'no-store',
+      headers: { ...headers(), ...(options.body ? { 'Content-Type': 'application/json' } : {}) },
+    });
+  } catch {
+    throw Object.assign(new Error('network'), { network: true });
+  }
+  if (!response.ok) {
+    let detail = '';
+    try { detail = (await response.json()).message; } catch { /* no body */ }
+    throw Object.assign(new Error(`GitHub ${response.status}`), { status: response.status, detail });
+  }
+  return response.status === 204 ? null : response.json();
+}
+
+const toBase64 = (blob) => new Promise((resolve, reject) => {
+  const reader = new FileReader();
+  reader.onload = () => resolve(reader.result.slice(reader.result.indexOf(',') + 1));
+  reader.onerror = () => reject(reader.error);
+  reader.readAsDataURL(blob);
+});
+
+// Upload one file's bytes; reports progress so big videos show movement.
+async function createBlob(blob, onProgress) {
+  const content = await toBase64(blob);
+  return new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open('POST', `${API}/git/blobs`);
+    Object.entries(headers()).forEach(([name, value]) => xhr.setRequestHeader(name, value));
+    xhr.setRequestHeader('Content-Type', 'application/json');
+    xhr.upload.onprogress = (event) => { if (event.lengthComputable && onProgress) onProgress(event.loaded / event.total); };
+    xhr.onload = () => {
+      if (xhr.status === 201) return resolve(JSON.parse(xhr.responseText).sha);
+      let detail = '';
+      try { detail = JSON.parse(xhr.responseText).message; } catch { /* no body */ }
+      reject(Object.assign(new Error(`GitHub ${xhr.status}`), { status: xhr.status, detail }));
+    };
+    xhr.onerror = () => reject(Object.assign(new Error('network'), { network: true }));
+    xhr.send(JSON.stringify({ content, encoding: 'base64' }));
+  });
+}
+
+async function readMedia(ref) {
+  try {
+    const file = await gh(`/contents/media.json?ref=${ref}`);
+    const bytes = Uint8Array.from(atob(file.content.replace(/\n/g, '')), (c) => c.charCodeAt(0));
+    const media = JSON.parse(new TextDecoder().decode(bytes));
+    return { photos: media.photos || [], videos: media.videos || [] };
+  } catch (err) {
+    if (err.status === 404) return { photos: [], videos: [] };
+    throw err;
+  }
+}
+
+// One commit: the given files (sha null = delete) plus an updated media.json.
+// Retries if someone else saved a change at the same moment.
+async function commitChanges(files, updateMedia, message) {
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    const ref = await gh(`/git/ref/heads/${BRANCH}`);
+    const parentSha = ref.object.sha;
+    const parent = await gh(`/git/commits/${parentSha}`);
+    const media = await readMedia(parentSha);
+    updateMedia(media);
+    const mediaBlob = await gh('/git/blobs', {
+      method: 'POST',
+      body: JSON.stringify({ content: `${JSON.stringify(media, null, 2)}\n`, encoding: 'utf-8' }),
+    });
+    const tree = await gh('/git/trees', {
+      method: 'POST',
+      body: JSON.stringify({
+        base_tree: parent.tree.sha,
+        tree: [
+          ...files.map((f) => ({ path: f.path, mode: '100644', type: 'blob', sha: f.sha })),
+          { path: 'media.json', mode: '100644', type: 'blob', sha: mediaBlob.sha },
+        ],
+      }),
+    });
+    const commit = await gh('/git/commits', {
+      method: 'POST',
+      body: JSON.stringify({ message, tree: tree.sha, parents: [parentSha] }),
+    });
+    try {
+      await gh(`/git/refs/heads/${BRANCH}`, { method: 'PATCH', body: JSON.stringify({ sha: commit.sha }) });
+      return media;
+    } catch (err) {
+      if (err.status !== 422 || attempt === 2) throw err;
+    }
+  }
+  return null;
+}
+
+/* ---------- preparing files in the browser ---------- */
+
+const loadImage = (url) => new Promise((resolve, reject) => {
+  const image = new Image();
+  image.onload = () => resolve(image);
+  image.onerror = () => reject(new Error('image'));
+  image.src = url;
+});
+
+const canvasToJpeg = (canvas, quality) => new Promise((resolve, reject) => {
+  canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error('jpeg'))), 'image/jpeg', quality);
+});
+
+// Shrink big phone photos so the website stays fast.
+async function resizeImage(file) {
+  const url = URL.createObjectURL(file);
+  try {
+    const image = await loadImage(url);
+    const scale = Math.min(1, MAX_IMAGE_SIDE / Math.max(image.naturalWidth, image.naturalHeight));
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.round(image.naturalWidth * scale);
+    canvas.height = Math.round(image.naturalHeight * scale);
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
+    return await canvasToJpeg(canvas, 0.85);
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
+
+// Grab a still frame to show before the video is played, and its shape.
+function inspectVideo(file) {
+  return new Promise((resolve) => {
+    const url = URL.createObjectURL(file);
+    const video = document.createElement('video');
+    let finished = false;
+    const finish = (result) => {
+      if (finished) return;
+      finished = true;
+      clearTimeout(timer);
+      URL.revokeObjectURL(url);
+      resolve(result);
+    };
+    const timer = setTimeout(() => finish({}), 15000);
+    video.muted = true;
+    video.playsInline = true;
+    video.preload = 'auto';
+    video.onloadedmetadata = () => { video.currentTime = Math.min(1, (video.duration || 3) / 3); };
+    video.onseeked = async () => {
+      const { videoWidth: width, videoHeight: height } = video;
+      if (!width || !height) return finish({});
+      try {
+        const scale = Math.min(1, 900 / Math.max(width, height));
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.round(width * scale);
+        canvas.height = Math.round(height * scale);
+        canvas.getContext('2d').drawImage(video, 0, 0, canvas.width, canvas.height);
+        finish({ width, height, poster: await canvasToJpeg(canvas, 0.8) });
+      } catch {
+        finish({ width, height });
+      }
+    };
+    video.onerror = () => finish({});
+    video.src = url;
+  });
+}
+
+/* ---------- key ---------- */
+
+function showKeyState() {
+  const hasKey = Boolean(token);
+  $('#key-form').hidden = hasKey;
+  $('#key-ready').hidden = !hasKey;
+  $('#upload-panel').hidden = !hasKey;
+  $('#manage-panel').hidden = !hasKey;
+  if (hasKey) loadUploaded();
+}
+
+$('#key-save').addEventListener('click', async () => {
+  const value = $('#key-input').value.trim();
+  const status = $('#key-status');
+  if (!value) return setStatus(status, 'ముందు కీని పేస్ట్ చేయండి.', 'error');
+  token = value;
+  setStatus(status, 'కీని చెక్ చేస్తున్నాం…');
+  try {
+    await gh('');
+    localStorage.removeItem(KEY_STORE);
+    sessionStorage.removeItem(KEY_STORE);
+    ($('#remember').checked ? localStorage : sessionStorage).setItem(KEY_STORE, token);
+    $('#key-input').value = '';
+    setStatus(status, '');
+    showKeyState();
+  } catch (err) {
+    token = '';
+    setStatus(status, explain(err), 'error');
+  }
+});
+
+$('#key-forget').addEventListener('click', () => {
+  token = '';
+  localStorage.removeItem(KEY_STORE);
+  sessionStorage.removeItem(KEY_STORE);
+  setStatus($('#key-status'), 'కీ ఈ బ్రౌజర్ నుండి తీసివేయబడింది.');
+  showKeyState();
+});
+
+/* ---------- choosing files ---------- */
+
+function renderQueue() {
+  const list = $('#queue');
+  list.replaceChildren(...queue.map((item, index) => {
+    const row = document.createElement('li');
+    const preview = document.createElement(item.kind === 'photo' ? 'img' : 'video');
+    preview.src = item.previewUrl;
+    if (item.kind === 'video') preview.muted = true;
+    const meta = document.createElement('div');
+    meta.className = 'meta';
+    const name = document.createElement('span');
+    name.className = 'name';
+    const tag = document.createElement('span');
+    tag.className = 'tag';
+    tag.textContent = item.kind === 'photo' ? 'ఫోటో' : 'వీడియో';
+    name.append(tag, ` ${item.file.name} · ${formatMB(item.file.size)}`);
+    const caption = document.createElement('input');
+    caption.type = 'text';
+    caption.placeholder = 'శీర్షిక (ఉదా: కార్తీక పౌర్ణమి హోమం)';
+    caption.maxLength = 120;
+    caption.value = item.caption;
+    caption.addEventListener('input', () => { item.caption = caption.value; });
+    caption.disabled = busy;
+    meta.append(name, caption);
+    const remove = document.createElement('button');
+    remove.type = 'button';
+    remove.className = 'remove';
+    remove.setAttribute('aria-label', 'తీసివేయండి');
+    remove.textContent = '×';
+    remove.disabled = busy;
+    remove.addEventListener('click', () => {
+      URL.revokeObjectURL(item.previewUrl);
+      queue.splice(index, 1);
+      renderQueue();
+    });
+    row.append(preview, meta, remove);
+    return row;
+  }));
+  $('#upload-btn').disabled = busy || queue.length === 0;
+}
+
+function addFiles(fileList) {
+  const notes = [];
+  [...fileList].forEach((file) => {
+    const isVideo = VIDEO_TYPES.includes(file.type) || /\.(mp4|webm|mov)$/i.test(file.name);
+    const isPhoto = file.type.startsWith('image/');
+    if (!isVideo && !isPhoto) return notes.push(`${file.name}: ఈ రకం ఫైల్ వీలుకాదు.`);
+    if (isVideo && file.size > MAX_VIDEO_MB * 1048576) {
+      return notes.push(`${file.name}: ${formatMB(file.size)} చాలా పెద్దది (గరిష్ఠం ${MAX_VIDEO_MB} MB). వీడియోను చిన్నదిగా చేయండి లేదా YouTube లో పెట్టండి.`);
+    }
+    if (isVideo && file.size > WARN_VIDEO_MB * 1048576) notes.push(`${file.name}: పెద్ద వీడియో, అప్‌లోడ్‌కు కొంత సమయం పడుతుంది.`);
+    if (isVideo && /\.mov$/i.test(file.name)) notes.push(`${file.name}: .mov వీడియోలు కొన్ని బ్రౌజర్లలో ప్లే కాకపోవచ్చు, వీలైతే MP4 వాడండి.`);
+    queue.push({ file, kind: isVideo ? 'video' : 'photo', caption: '', previewUrl: URL.createObjectURL(file) });
+  });
+  renderQueue();
+  setStatus($('#upload-status'), notes.join(' '), notes.length ? 'error' : '');
+}
+
+$('#file-input').addEventListener('change', (event) => {
+  addFiles(event.target.files);
+  event.target.value = '';
+});
+
+const drop = $('#drop');
+['dragenter', 'dragover'].forEach((type) => drop.addEventListener(type, (event) => {
+  event.preventDefault();
+  drop.classList.add('is-over');
+}));
+['dragleave', 'drop'].forEach((type) => drop.addEventListener(type, () => drop.classList.remove('is-over')));
+drop.addEventListener('drop', (event) => {
+  event.preventDefault();
+  if (!busy) addFiles(event.dataTransfer.files);
+});
+
+/* ---------- uploading ---------- */
+
+function setProgress(fraction) {
+  $('#progress').hidden = fraction === null;
+  $('#progress-bar').style.width = `${Math.round((fraction || 0) * 100)}%`;
+}
+
+$('#upload-btn').addEventListener('click', async () => {
+  if (busy || queue.length === 0) return;
+  const status = $('#upload-status');
+  busy = true;
+  renderQueue();
+  setProgress(0);
+  const files = [];
+  const newPhotos = [];
+  const newVideos = [];
+  const totalBytes = queue.reduce((sum, item) => sum + item.file.size, 0);
+  let doneBytes = 0;
+
+  try {
+    for (const [index, item] of queue.entries()) {
+      const label = `${index + 1} / ${queue.length}`;
+      const stamp = makeStamp();
+      const caption = item.caption.trim();
+      const track = (fraction) => setProgress((doneBytes + fraction * item.file.size) / totalBytes * 0.95);
+
+      if (item.kind === 'photo') {
+        setStatus(status, `${label}: ఫోటోను సిద్ధం చేస్తున్నాం…`);
+        let photo;
+        try {
+          photo = await resizeImage(item.file);
+        } catch {
+          throw new Error(`"${item.file.name}" ఫోటోను చదవలేకపోయాం. JPG లేదా PNG ఫోటో వాడండి.`);
+        }
+        const path = `uploads/photos/${stamp}.jpg`;
+        setStatus(status, `${label}: ఫోటో అప్‌లోడ్ అవుతోంది…`);
+        files.push({ path, sha: await createBlob(photo, track) });
+        newPhotos.push({ src: path, caption, date: today() });
+      } else {
+        setStatus(status, `${label}: వీడియోను సిద్ధం చేస్తున్నాం…`);
+        const info = await inspectVideo(item.file);
+        const extension = (item.file.name.match(/\.(mp4|webm|mov)$/i) || [, 'mp4'])[1].toLowerCase();
+        const path = `uploads/videos/${stamp}.${extension}`;
+        setStatus(status, `${label}: వీడియో అప్‌లోడ్ అవుతోంది (${formatMB(item.file.size)})…`);
+        files.push({ path, sha: await createBlob(item.file, track) });
+        const clip = { src: path, caption, date: today() };
+        if (info.width) Object.assign(clip, { width: info.width, height: info.height });
+        if (info.poster) {
+          const posterPath = `uploads/videos/${stamp}-poster.jpg`;
+          files.push({ path: posterPath, sha: await createBlob(info.poster) });
+          clip.poster = posterPath;
+        }
+        newVideos.push(clip);
+      }
+      doneBytes += item.file.size;
+    }
+
+    setStatus(status, 'వెబ్‌సైట్‌లో సేవ్ చేస్తున్నాం…');
+    const parts = [];
+    if (newPhotos.length) parts.push(`${newPhotos.length} photo(s)`);
+    if (newVideos.length) parts.push(`${newVideos.length} video(s)`);
+    await commitChanges(files, (media) => {
+      media.photos = [...newPhotos, ...media.photos];
+      media.videos = [...newVideos, ...media.videos];
+    }, `Upload ${parts.join(' and ')} from the upload page`);
+
+    setProgress(1);
+    queue.forEach((item) => URL.revokeObjectURL(item.previewUrl));
+    queue = [];
+    status.className = 'status success';
+    status.replaceChildren(
+      'అప్‌లోడ్ పూర్తయింది. 1–2 నిమిషాల్లో వెబ్‌సైట్‌లో కనిపిస్తుంది: ',
+      Object.assign(document.createElement('a'), { href: 'gallery.html', textContent: 'ఫోటోలు' }),
+      ' · ',
+      Object.assign(document.createElement('a'), { href: 'videos.html', textContent: 'వీడియోలు' }),
+    );
+    loadUploaded();
+  } catch (err) {
+    setStatus(status, err.status || err.network ? explain(err) : err.message, 'error');
+  } finally {
+    busy = false;
+    setTimeout(() => setProgress(null), 1500);
+    renderQueue();
+  }
+});
+
+/* ---------- already uploaded ---------- */
+
+async function loadUploaded() {
+  const list = $('#uploaded');
+  const status = $('#manage-status');
+  setStatus(status, 'లోడ్ అవుతోంది…');
+  try {
+    const ref = await gh(`/git/ref/heads/${BRANCH}`);
+    const media = await readMedia(ref.object.sha);
+    const items = [
+      ...media.videos.map((clip) => ({ ...clip, kind: 'video' })),
+      ...media.photos.map((photo) => ({ ...photo, kind: 'photo' })),
+    ].sort((a, b) => (b.src.split('/').pop() > a.src.split('/').pop() ? 1 : -1));
+    list.replaceChildren(...items.map((item) => {
+      const row = document.createElement('li');
+      const thumb = document.createElement('img');
+      thumb.alt = '';
+      thumb.src = item.kind === 'photo' ? item.src : (item.poster || '');
+      thumb.onerror = () => { thumb.style.visibility = 'hidden'; };
+      const meta = document.createElement('div');
+      meta.className = 'meta';
+      const caption = document.createElement('span');
+      caption.className = 'caption';
+      caption.textContent = item.caption || '(శీర్షిక లేదు)';
+      const name = document.createElement('span');
+      name.className = 'name';
+      const tag = document.createElement('span');
+      tag.className = 'tag';
+      tag.textContent = item.kind === 'photo' ? 'ఫోటో' : 'వీడియో';
+      name.append(tag, ` ${item.date || ''}`);
+      meta.append(caption, name);
+      const remove = document.createElement('button');
+      remove.type = 'button';
+      remove.className = 'btn btn-danger';
+      remove.textContent = 'తీసేయండి';
+      remove.addEventListener('click', () => removeItem(item, remove));
+      row.append(thumb, meta, remove);
+      return row;
+    }));
+    setStatus(status, items.length ? '' : 'ఇంకా ఏమీ అప్‌లోడ్ చేయలేదు.');
+  } catch (err) {
+    setStatus(status, explain(err), 'error');
+  }
+}
+
+async function removeItem(item, button) {
+  const what = item.kind === 'photo' ? 'ఫోటో' : 'వీడియో';
+  if (!window.confirm(`ఈ ${what} ను వెబ్‌సైట్ నుండి తీసేయాలా?\n${item.caption || item.src}`)) return;
+  const status = $('#manage-status');
+  button.disabled = true;
+  setStatus(status, 'తీసేస్తున్నాం…');
+  try {
+    const files = [{ path: item.src, sha: null }];
+    if (item.poster) files.push({ path: item.poster, sha: null });
+    await commitChanges(files, (media) => {
+      media.photos = media.photos.filter((photo) => photo.src !== item.src);
+      media.videos = media.videos.filter((clip) => clip.src !== item.src);
+    }, `Remove ${item.kind} ${item.src} from the upload page`);
+    await loadUploaded();
+    setStatus(status, `${what} తీసివేయబడింది. 1–2 నిమిషాల్లో వెబ్‌సైట్ నుండి పోతుంది.`, 'success');
+  } catch (err) {
+    button.disabled = false;
+    setStatus(status, explain(err), 'error');
+  }
+}
+
+showKeyState();
