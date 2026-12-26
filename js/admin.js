@@ -13,7 +13,8 @@ const KEY_STORE = 'temple-upload-key';
 const MAX_VIDEO_MB = 50;
 const WARN_VIDEO_MB = 25;
 const MAX_IMAGE_SIDE = 1600;
-const VIDEO_TYPES = ['video/mp4', 'video/webm', 'video/quicktime'];
+const VIDEO_NAME = /\.(mp4|m4v|webm|mov|3gp)$/i;
+const PHOTO_NAME = /\.(jpe?g|png|webp|gif|heic|heif)$/i;
 
 const $ = (selector) => document.querySelector(selector);
 
@@ -30,6 +31,8 @@ let busy = false;
 const setStatus = (el, text, kind = '') => {
   el.className = `status ${kind}`.trim();
   el.textContent = text;
+  // On a phone the message can be below the screen; bring problems into view.
+  if (kind === 'error' && text && el.offsetParent) el.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
 };
 
 const formatMB = (bytes) => `${(bytes / 1048576).toFixed(1)} MB`;
@@ -318,17 +321,25 @@ async function gh(path, options = {}) {
   return response.status === 204 ? null : response.json();
 }
 
-const toBase64 = (blob) => new Promise((resolve, reject) => {
-  const reader = new FileReader();
-  reader.onload = () => resolve(reader.result.slice(reader.result.indexOf(',') + 1));
-  reader.onerror = () => reject(reader.error);
-  reader.readAsDataURL(blob);
-});
+// Build GitHub's {"encoding":"base64","content":"…"} request as a Blob, encoding the
+// file a few MB at a time, so a phone never holds a whole video as one huge string.
+async function blobRequestBody(blob, chunkSize = 3 * 1024 * 1024) {
+  const step = chunkSize - (chunkSize % 3); // a multiple of 3 keeps the base64 pieces joinable
+  const parts = ['{"encoding":"base64","content":"'];
+  for (let offset = 0; offset < blob.size; offset += step) {
+    const bytes = new Uint8Array(await blob.slice(offset, offset + step).arrayBuffer());
+    let binary = '';
+    for (let i = 0; i < bytes.length; i += 0x8000) binary += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+    parts.push(btoa(binary));
+  }
+  parts.push('"}');
+  return new Blob(parts, { type: 'application/json' });
+}
 
 // Upload one file's bytes; reports progress so big videos show movement.
 async function createBlob(blob, onProgress) {
   const headers = githubHeaders();
-  const content = await toBase64(blob);
+  const body = await blobRequestBody(blob);
   return new Promise((resolve, reject) => {
     const xhr = new XMLHttpRequest();
     xhr.open('POST', `${API}/git/blobs`);
@@ -342,7 +353,7 @@ async function createBlob(blob, onProgress) {
       return reject(Object.assign(new Error(`GitHub ${xhr.status}`), { status: xhr.status, detail }));
     };
     xhr.onerror = () => reject(Object.assign(new Error('network'), { network: true }));
-    xhr.send(JSON.stringify({ content, encoding: 'base64' }));
+    xhr.send(body);
   });
 }
 
@@ -510,8 +521,9 @@ function renderQueue() {
 function addFiles(fileList) {
   const notes = [];
   [...fileList].forEach((file) => {
-    const isVideo = VIDEO_TYPES.includes(file.type) || /\.(mp4|webm|mov)$/i.test(file.name);
-    const isPhoto = file.type.startsWith('image/');
+    // Phones sometimes give picked files no type, so the file name is checked too.
+    const isVideo = file.type.startsWith('video/') || VIDEO_NAME.test(file.name);
+    const isPhoto = !isVideo && (file.type.startsWith('image/') || PHOTO_NAME.test(file.name));
     if (!isVideo && !isPhoto) {
       notes.push(`${file.name}: ఈ రకం ఫైల్ వీలుకాదు.`);
       return;
@@ -521,7 +533,9 @@ function addFiles(fileList) {
       return;
     }
     if (isVideo && file.size > WARN_VIDEO_MB * 1048576) notes.push(`${file.name}: పెద్ద వీడియో, అప్‌లోడ్‌కు కొంత సమయం పడుతుంది.`);
-    if (isVideo && /\.mov$/i.test(file.name)) notes.push(`${file.name}: .mov వీడియోలు కొన్ని బ్రౌజర్లలో ప్లే కాకపోవచ్చు, వీలైతే MP4 వాడండి.`);
+    if (isVideo && !/\.(mp4|m4v|webm)$/i.test(file.name) && !['video/mp4', 'video/webm'].includes(file.type)) {
+      notes.push(`${file.name}: ఈ రకం వీడియో కొన్ని ఫోన్లు/బ్రౌజర్లలో ప్లే కాకపోవచ్చు, వీలైతే MP4 వాడండి.`);
+    }
     queue.push({ file, kind: isVideo ? 'video' : 'photo', caption: '', previewUrl: URL.createObjectURL(file) });
   });
   renderQueue();
@@ -576,7 +590,9 @@ $('#upload-btn').addEventListener('click', async () => {
         try {
           photo = await resizeImage(item.file);
         } catch {
-          throw new Error(`"${item.file.name}" ఫోటోను చదవలేకపోయాం. JPG లేదా PNG ఫోటో వాడండి.`);
+          throw new Error(/\.(heic|heif)$/i.test(item.file.name) || /hei[cf]/i.test(item.file.type)
+            ? `"${item.file.name}" HEIC రకం ఫోటో, ఈ బ్రౌజర్ దాన్ని చదవలేదు. ఫోన్ కెమెరా సెట్టింగ్స్‌లో ఫోటో రకాన్ని JPEG గా మార్చండి, లేదా ఆ ఫోటోను JPG గా సేవ్ చేసి మళ్లీ ప్రయత్నించండి.`
+            : `"${item.file.name}" ఫోటోను చదవలేకపోయాం. JPG లేదా PNG ఫోటో వాడండి.`);
         }
         const path = `uploads/photos/${stamp}.jpg`;
         setStatus(status, `${label}: ఫోటో అప్‌లోడ్ అవుతోంది…`);
