@@ -16,6 +16,13 @@ main.admin-wrap { padding: 2rem 0 4rem; }
 .field input, .field select, .queue input { width: 100%; box-sizing: border-box; padding: .7rem .9rem; border: 1px solid #dccab6; border-radius: 10px; font: inherit; font-size: .95rem; background: #fffdfa; }
 .field input:focus, .field select:focus, .queue input:focus { outline: 2px solid var(--saffron, #c56a2d); outline-offset: 1px; }
 
+.pw-wrap { position: relative; display: block; }
+.pw-wrap input { padding-right: 3rem; }
+.pw-toggle { position: absolute; top: 50%; right: .45rem; display: grid; width: 2.2rem; height: 2.2rem; place-items: center; padding: 0; border: 0; border-radius: 50%; background: transparent; cursor: pointer; transform: translateY(-50%); }
+.pw-toggle:hover, .pw-toggle:focus-visible { background: #f4ece3; }
+.pw-toggle svg { width: 1.25rem; height: 1.25rem; fill: var(--muted, #6f625d); }
+.pw-toggle .eye-shut, .pw-toggle[aria-pressed="true"] .eye-open { display: none; }
+.pw-toggle[aria-pressed="true"] .eye-shut { display: block; }
 .check { display: flex; align-items: flex-start; gap: .5rem; margin-bottom: 1rem; font-size: .88rem; line-height: 1.6; }
 .check input { margin-top: .3rem; }
 .hint.spaced { margin-top: 1.4rem; }

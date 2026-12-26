@@ -76,6 +76,16 @@ function openTab(name) {
 
 document.querySelectorAll('.tab').forEach((tab) => tab.addEventListener('click', () => openTab(tab.dataset.tab)));
 
+// Eye button: show or hide what is typed in a password box.
+document.querySelectorAll('.pw-toggle').forEach((button) => button.addEventListener('click', () => {
+  const input = document.getElementById(button.dataset.target);
+  const show = input.type === 'password';
+  input.type = show ? 'text' : 'password';
+  button.setAttribute('aria-pressed', String(show));
+  button.setAttribute('aria-label', show ? 'దాచు' : 'చూపించు');
+  input.focus();
+}));
+
 /* ---------- Firebase login ---------- */
 
 async function boot() {
@@ -114,24 +124,40 @@ const withTimeout = (promise, ms) => Promise.race([
 
 const sharedKeyRef = () => fb.ref(db, 'config/github');
 
+let sharedProblem = '';
+
+// Why the Firebase database could not be used, in plain words.
+const databaseProblem = (err) => {
+  if (!db) return 'Firebase డేటాబేస్ చిరునామా (databaseURL) config లో లేదు.';
+  const text = `${err && (err.code || '')} ${err && (err.message || '')}`.toLowerCase();
+  if (text.includes('permission')) return 'Firebase డేటాబేస్ అనుమతి ఇవ్వలేదు: Realtime Database → Rules లో database.rules.json పేస్ట్ చేసి Publish చేయండి.';
+  if (text.includes('timeout')) return 'Firebase డేటాబేస్ స్పందించలేదు. డేటాబేస్ తయారు చేశారో, చిరునామా సరైనదో చూడండి.';
+  return `Firebase డేటాబేస్ సమస్య: ${(err && err.message) || 'తెలియదు'}`;
+};
+
 async function readSharedKey() {
-  if (!db) return { ok: false, token: '' };
+  if (!db) return { ok: false, token: '', problem: databaseProblem() };
   try {
     const snapshot = await withTimeout(fb.get(sharedKeyRef()), 10000);
     return { ok: true, token: (snapshot.exists() && snapshot.val().token) || '' };
-  } catch {
-    return { ok: false, token: '' };
+  } catch (err) {
+    return { ok: false, token: '', problem: databaseProblem(err) };
   }
 }
 
 async function saveSharedKey(token) {
-  if (!db) return false;
+  if (!db) {
+    sharedProblem = databaseProblem();
+    return false;
+  }
   try {
     await withTimeout(fb.set(sharedKeyRef(), {
       token, updatedAt: fb.serverTimestamp(), updatedBy: auth.currentUser.email,
     }), 10000);
+    sharedProblem = '';
     return true;
-  } catch {
+  } catch (err) {
+    sharedProblem = databaseProblem(err);
     return false;
   }
 }
@@ -141,7 +167,9 @@ function useKey(token, where) {
   keyWhere = where;
   $('#key-where').textContent = where === 'shared'
     ? '✓ GitHub కీ Firebase లో సేవ్ అయి ఉంది. అందరు అడ్మిన్లు ఏ పరికరం నుండైనా కీ లేకుండా అప్‌లోడ్ చేయవచ్చు.'
-    : '✓ GitHub కీ ఈ పరికరంలో మాత్రమే ఉంది (Firebase డేటాబేస్ ఇంకా తయారు చేయలేదు).';
+    : 'GitHub కీ ఈ పరికరంలో మాత్రమే ఉంది, Firebase లో సేవ్ కాలేదు.';
+  $('#key-share').hidden = where === 'shared';
+  setStatus($('#share-status'), where === 'shared' ? '' : sharedProblem, where === 'shared' ? '' : 'error');
 }
 
 async function onUser(user) {
@@ -158,6 +186,7 @@ async function onUser(user) {
   setStatus($('#boot-status'), 'లోడ్ అవుతోంది…');
 
   const shared = await readSharedKey();
+  sharedProblem = shared.problem || '';
   const deviceKey = localStorage.getItem(KEY_STORE) || '';
   $('#boot-status').hidden = true;
 
@@ -188,6 +217,7 @@ $('#login-form').addEventListener('submit', async (event) => {
   try {
     await fb.signInWithEmailAndPassword(auth, $('#login-email').value.trim(), $('#login-password').value);
     $('#login-password').value = '';
+    $('#login-password').type = 'password';
     setStatus(status, '');
   } catch (err) {
     setStatus(status, authMessage(err), 'error');
@@ -240,7 +270,19 @@ $('#key-save').addEventListener('click', async () => {
   openTab('upload');
   setStatus($('#upload-status'), keyWhere === 'shared'
     ? 'కీ సేవ్ అయింది. ఇకపై అందరు అడ్మిన్లు ఏ పరికరం నుండైనా నేరుగా అప్‌లోడ్ చేయవచ్చు.'
-    : 'కీ ఈ పరికరంలో మాత్రమే సేవ్ అయింది. అందరికీ పనిచేయాలంటే Firebase డేటాబేస్ తయారు చేయండి (FIREBASE-SETUP.md).', 'success');
+    : `కీ ఈ పరికరంలో మాత్రమే సేవ్ అయింది. ${sharedProblem}`, keyWhere === 'shared' ? 'success' : 'error');
+});
+
+// Try again to move this device's key into Firebase, and say why if it fails.
+$('#key-share').addEventListener('click', async () => {
+  setStatus($('#share-status'), 'Firebase లో సేవ్ చేస్తున్నాం…');
+  if (await saveSharedKey(githubToken)) {
+    localStorage.removeItem(KEY_STORE);
+    useKey(githubToken, 'shared');
+    setStatus($('#share-status'), 'Firebase లో సేవ్ అయింది.', 'success');
+  } else {
+    useKey(githubToken, 'device');
+  }
 });
 
 $('#key-change').addEventListener('click', () => showOnly('#key-panel'));
