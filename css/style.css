@@ -101,7 +101,16 @@ h2 em { color: #a9523a; font-weight: 500; }
 .hero-facts a:hover { color: var(--gold); }
 
 /* ---------- About ---------- */
-.about-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6rem; align-items: center; }
+.about-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5rem; align-items: start; }
+.about-side { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 1.2rem; align-items: center; }
+.about-side .pillars { grid-template-columns: 1fr; }
+.about-video { width: 150px; overflow: hidden; aspect-ratio: 9 / 16; border-radius: 18px; background: var(--wine-deep); box-shadow: 0 18px 40px rgba(58,20,27,.18); }
+.about-video video { display: block; width: 100%; height: 100%; object-fit: cover; background: #000; }
+.video-grid { display: flex; flex-wrap: wrap; justify-content: center; gap: 1.6rem; margin: 0; padding: 0; list-style: none; }
+.video-card { width: min(280px, 100%); }
+.video-card p { margin: .9rem 0 0; color: var(--wine); font-family: var(--te-serif); font-size: 1.05rem; font-weight: 600; text-align: center; }
+.video-frame { overflow: hidden; aspect-ratio: 9 / 16; border-radius: 18px; background: #000; box-shadow: 0 18px 40px rgba(58,20,27,.18); }
+.video-frame video { display: block; width: 100%; height: 100%; object-fit: cover; }
 .lead { margin: 0 0 1.2rem; font-family: var(--serif); font-size: 1.5rem; line-height: 1.45; }
 .lead { font-family: var(--te-serif); font-size: 1.3rem; line-height: 1.75; }
 .about-text p:not(.lead) { font-size: 1rem; line-height: 2; }
@@ -401,7 +410,7 @@ h2 em { color: #a9523a; font-weight: 500; }
   .about-grid { gap: 3rem; }
 }
 
-@media (max-width: 1180px) {
+@media (max-width: 1300px) {
   .menu-toggle { display: grid; gap: 5px; padding: .5rem; border: 0; background: transparent; cursor: pointer; }
   .menu-toggle span:not(.sr-only) { width: 24px; height: 2px; background: white; transition: transform .25s, opacity .25s; }
   .menu-toggle[aria-expanded="true"] span:nth-child(2) { transform: translateY(7px) rotate(45deg); }
@@ -477,6 +486,9 @@ h2 em { color: #a9523a; font-weight: 500; }
   .explore-grid { grid-template-columns: 1fr; }
   .explore-card.featured { grid-column: auto; }
   .pillars li { padding: 1.3rem 1.1rem; }
+  .about-side { grid-template-columns: 1fr; }
+  .about-video { width: 150px; margin: 0 auto; }
+  .about-side .pillars { grid-template-columns: 1fr 1fr; }
   .pillars strong { font-size: 1.2rem; }
   .history p { font-size: .98rem; }
   .streams li span { width: 3.4rem; height: 3.4rem; font-size: 1.05rem; }
