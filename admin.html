@@ -7,75 +7,126 @@
     <meta name="referrer" content="no-referrer">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#2a0d13">
-    <title>అప్‌లోడ్ · భర్తృహరి వైరాగ్య పంత్ శ్రీ అఘోర్ ఛిన్నమస్తా దేవస్థానం</title>
+    <title>అడ్మిన్ · భర్తృహరి వైరాగ్య పంత్ శ్రీ అఘోర్ ఛిన్నమస్తా దేవస్థానం</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Noto+Sans+Telugu:wght@400;500;600&family=Noto+Serif+Telugu:wght@500;600;700&display=swap">
     <link rel="stylesheet" href="css/style.css">
     <link rel="stylesheet" href="css/admin.css">
-    <script src="js/admin.js" defer></script>
+    <script type="module" src="js/admin.js"></script>
   </head>
   <body class="admin">
     <header class="admin-bar">
       <div class="admin-wrap">
-        <strong>ఫోటోలు & వీడియోలు అప్‌లోడ్</strong>
-        <a href="index.html">← వెబ్‌సైట్‌కు వెళ్లండి</a>
+        <strong>అడ్మిన్ · ఫోటోలు & వీడియోలు</strong>
+        <div class="admin-user">
+          <span id="who" hidden></span>
+          <button class="link-btn" id="logout" type="button" hidden>లాగౌట్</button>
+          <a href="index.html">← వెబ్‌సైట్</a>
+        </div>
       </div>
     </header>
 
     <main class="admin-wrap">
-      <!-- 1. Key -->
-      <section class="panel" id="key-panel">
-        <h2>1. మీ అప్‌లోడ్ కీ</h2>
-        <div id="key-form">
-          <p class="hint">అప్‌లోడ్ చేయడానికి GitHub కీ అవసరం. కీ ఈ బ్రౌజర్‌లో మాత్రమే ఉంటుంది, వెబ్‌సైట్‌లో ఎక్కడా కనిపించదు.</p>
+      <p class="status" id="boot-status" role="status">లోడ్ అవుతోంది…</p>
+
+      <!-- Firebase not connected yet -->
+      <section class="panel" id="setup-panel" hidden>
+        <h2>Firebase ఇంకా కనెక్ట్ కాలేదు</h2>
+        <p class="hint">js/firebase-config.js లో Firebase ప్రాజెక్ట్ వివరాలు పెట్టాలి. FIREBASE-SETUP.md లోని దశలు చూడండి.</p>
+      </section>
+
+      <!-- Login -->
+      <section class="panel login" id="login-panel" hidden>
+        <h2>అడ్మిన్ లాగిన్</h2>
+        <form id="login-form">
           <label class="field">
-            <span>కీ</span>
-            <input id="key-input" type="password" autocomplete="off" spellcheck="false" placeholder="github_pat_…">
+            <span>ఈమెయిల్</span>
+            <input id="login-email" type="email" autocomplete="username" required>
           </label>
-          <label class="check"><input id="remember" type="checkbox" checked> ఈ పరికరంలో గుర్తుంచుకో (ఇతరులు వాడే కంప్యూటర్ అయితే తీసివేయండి)</label>
-          <button class="btn" id="key-save" type="button">కీ సేవ్ చేయండి</button>
-          <details class="how">
-            <summary>కీ ఎలా పొందాలి?</summary>
-            <ol>
-              <li>వెబ్‌సైట్ యజమాని GitHub ఖాతా (ACINTYO-MED) తో లాగిన్ అయి <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">ఈ పేజీ</a> తెరవండి.</li>
-              <li><b>Token name</b>: వాడే వ్యక్తి పేరు రాయండి. <b>Expiration</b>: గడువు ఎంచుకోండి.</li>
-              <li><b>Repository access</b> → <b>Only select repositories</b> → <b>temple</b> ఎంచుకోండి.</li>
-              <li><b>Permissions</b> → <b>Contents</b> → <b>Read and write</b> ఎంచుకోండి.</li>
-              <li><b>Generate token</b> నొక్కి, వచ్చిన కీని ఇక్కడ పేస్ట్ చేయండి.</li>
-            </ol>
-            <p>ప్రతి వ్యక్తికి వేరే కీ ఇవ్వండి. ఎవరికైనా అనుమతి తీసేయాలంటే ఆ కీని GitHub లో Delete చేస్తే చాలు.</p>
-          </details>
-        </div>
-        <div id="key-ready" hidden>
-          <p class="ok">✓ కీ సిద్ధంగా ఉంది.</p>
-          <button class="btn btn-quiet" id="key-forget" type="button">కీని తీసేయండి</button>
-        </div>
+          <label class="field">
+            <span>పాస్‌వర్డ్</span>
+            <input id="login-password" type="password" autocomplete="current-password" required>
+          </label>
+          <button class="btn" type="submit">లాగిన్</button>
+          <button class="link-btn dark" id="forgot" type="button">పాస్‌వర్డ్ మర్చిపోయారా?</button>
+        </form>
+        <p class="status" id="login-status" role="status"></p>
+      </section>
+
+      <!-- GitHub key, once per device -->
+      <section class="panel" id="key-panel" hidden>
+        <h2>ఒక్కసారి మాత్రమే: GitHub కీ</h2>
+        <p class="hint">అప్‌లోడ్‌లు వెబ్‌సైట్‌లో సేవ్ కావడానికి GitHub కీ అవసరం. ఈ పరికరంలో ఒక్కసారి పెడితే చాలు. కీ ఈ బ్రౌజర్‌లో మాత్రమే ఉంటుంది.</p>
+        <label class="field"><span>GitHub కీ</span><input id="key-input" type="password" autocomplete="off" spellcheck="false" placeholder="github_pat_…"></label>
+        <label class="check"><input id="remember" type="checkbox" checked> ఈ పరికరంలో గుర్తుంచుకో (ఇతరులు వాడే కంప్యూటర్ అయితే తీసివేయండి)</label>
+        <button class="btn" id="key-save" type="button">కీ సేవ్ చేయండి</button>
         <p class="status" id="key-status" role="status"></p>
+        <details class="how">
+          <summary>కీ ఎలా తయారు చేయాలి?</summary>
+          <ol>
+            <li>ACINTYO-MED GitHub ఖాతాతో లాగిన్ అయి <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">ఈ పేజీ</a> తెరవండి.</li>
+            <li><b>Token name</b>: ఏదైనా పేరు, ఉదా: <code>temple upload</code>. <b>Expiration</b>: 1 సంవత్సరం (Custom) లేదా No expiration.</li>
+            <li><b>Repository access</b> → <b>Only select repositories</b> → <b>temple</b>.</li>
+            <li><b>Permissions</b> → <b>Contents</b> → <b>Read and write</b>.</li>
+            <li><b>Generate token</b> నొక్కి, వచ్చిన కీని పైన పేస్ట్ చేసి సేవ్ చేయండి.</li>
+          </ol>
+        </details>
       </section>
 
-      <!-- 2. Upload -->
-      <section class="panel" id="upload-panel" hidden>
-        <h2>2. ఫోటోలు / వీడియోలు ఎంచుకోండి</h2>
-        <label class="drop" id="drop">
-          <input id="file-input" type="file" multiple accept="image/jpeg,image/png,image/webp,image/heic,video/mp4,video/webm,video/quicktime">
-          <span class="drop-icon" aria-hidden="true">＋</span>
-          <span>ఇక్కడ నొక్కి ఫైళ్లు ఎంచుకోండి, లేదా ఇక్కడికి లాగి వదలండి</span>
-          <small>ఫోటోలు: JPG, PNG · వీడియోలు: MP4 (25 MB లోపు ఉత్తమం, గరిష్ఠం 50 MB)</small>
-        </label>
-        <ul class="queue" id="queue"></ul>
-        <button class="btn" id="upload-btn" type="button" disabled>అప్‌లోడ్ చేయండి</button>
-        <div class="progress" id="progress" hidden><span id="progress-bar"></span></div>
-        <p class="status" id="upload-status" role="status"></p>
-      </section>
+      <div id="app" hidden>
+        <nav class="tabs" aria-label="అడ్మిన్ విభాగాలు">
+          <button type="button" class="tab is-active" data-tab="upload">అప్‌లోడ్</button>
+          <button type="button" class="tab" data-tab="uploaded">అప్‌లోడ్ చేసినవి</button>
+          <button type="button" class="tab" data-tab="settings">సెట్టింగ్స్</button>
+        </nav>
 
-      <!-- 3. Already uploaded -->
-      <section class="panel" id="manage-panel" hidden>
-        <h2>3. అప్‌లోడ్ చేసినవి</h2>
-        <p class="hint">ఇక్కడ అప్‌లోడ్ పేజీ ద్వారా పెట్టినవి మాత్రమే కనిపిస్తాయి. తప్పుగా పెట్టిన దాన్ని తీసేయవచ్చు.</p>
-        <ul class="uploaded" id="uploaded"></ul>
-        <p class="status" id="manage-status" role="status"></p>
-      </section>
+        <!-- Upload -->
+        <section class="panel tab-panel" id="tab-upload">
+          <h2>ఫోటోలు / వీడియోలు అప్‌లోడ్</h2>
+          <div class="pick-row">
+            <label class="pick">
+              <input id="pick-photos" type="file" multiple accept="image/jpeg,image/png,image/webp,image/heic">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zm1 2v8.6l3.8-3.8a1 1 0 0 1 1.4 0l2.3 2.3 4.3-4.3a1 1 0 0 1 1.4 0L19 10.6V7H5zm3.5 3a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3z"/></svg>
+              <span>ఫోటోలు ఎంచుకోండి</span>
+            </label>
+            <label class="pick">
+              <input id="pick-videos" type="file" multiple accept="video/mp4,video/webm,video/quicktime">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h11a1 1 0 0 1 1 1v3.2l4.4-2.6A1 1 0 0 1 22 7.5v9a1 1 0 0 1-1.6.9L16 14.8V18a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"/></svg>
+              <span>వీడియోలు ఎంచుకోండి</span>
+            </label>
+          </div>
+          <label class="drop" id="drop">
+            <input id="file-input" type="file" multiple accept="image/jpeg,image/png,image/webp,image/heic,video/mp4,video/webm,video/quicktime">
+            <span class="drop-icon" aria-hidden="true">＋</span>
+            <span>ఇక్కడ నొక్కి ఫైళ్లు ఎంచుకోండి, లేదా ఇక్కడికి లాగి వదలండి</span>
+            <small>ఫోటోలు: JPG, PNG · వీడియోలు: MP4 (25 MB లోపు ఉత్తమం, గరిష్ఠం 50 MB)</small>
+          </label>
+          <ul class="queue" id="queue"></ul>
+          <button class="btn" id="upload-btn" type="button" disabled>అప్‌లోడ్ చేయండి</button>
+          <div class="progress" id="progress" hidden><span id="progress-bar"></span></div>
+          <p class="status" id="upload-status" role="status"></p>
+        </section>
+
+        <!-- Already uploaded -->
+        <section class="panel tab-panel" id="tab-uploaded" hidden>
+          <h2>అప్‌లోడ్ చేసినవి</h2>
+          <p class="hint">ఈ పేజీ ద్వారా పెట్టినవి మాత్రమే ఇక్కడ కనిపిస్తాయి. తప్పుగా పెట్టిన దాన్ని తీసేయవచ్చు.</p>
+          <ul class="uploaded" id="uploaded"></ul>
+          <p class="status" id="manage-status" role="status"></p>
+        </section>
+
+        <!-- Settings -->
+        <section class="panel tab-panel" id="tab-settings" hidden>
+          <h2>సెట్టింగ్స్</h2>
+          <p class="ok">✓ ఈ పరికరంలో GitHub కీ సేవ్ అయి ఉంది.</p>
+          <div class="row">
+            <button class="btn btn-quiet" id="key-change" type="button">కొత్త కీ పెట్టండి</button>
+            <button class="btn btn-quiet" id="key-forget" type="button">ఈ పరికరం నుండి కీ తీసేయండి</button>
+          </div>
+          <p class="hint spaced">అడ్మిన్లను చేర్చడానికి లేదా తీసేయడానికి: Firebase console → Authentication → Users. అక్కడ ఉన్నవారు మాత్రమే లాగిన్ అవ్వగలరు.</p>
+        </section>
+      </div>
     </main>
   </body>
 </html>

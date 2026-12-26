@@ -1,6 +1,11 @@
-/* Upload page: saves photos and videos straight to the website's GitHub repository.
-   The key is typed in by the person uploading and kept only in their browser. */
+/* Admin page: Firebase login, then uploads to GitHub.
+   Firebase only checks the email and password (no database). Who may log in is
+   managed in Firebase console → Authentication → Users. The GitHub key is saved
+   once per device, in that browser only. */
 
+import { firebaseConfig } from './firebase-config.js';
+
+const FIREBASE = 'https://www.gstatic.com/firebasejs/13.5.1';
 const REPO = 'ACINTYO-MED/temple';
 const BRANCH = 'main';
 const API = `https://api.github.com/repos/${REPO}`;
@@ -11,7 +16,10 @@ const MAX_IMAGE_SIDE = 1600;
 const VIDEO_TYPES = ['video/mp4', 'video/webm', 'video/quicktime'];
 
 const $ = (selector) => document.querySelector(selector);
-let token = localStorage.getItem(KEY_STORE) || sessionStorage.getItem(KEY_STORE) || '';
+
+let fb = {};
+let auth;
+let githubToken = '';
 let queue = [];
 let busy = false;
 
@@ -23,6 +31,7 @@ const setStatus = (el, text, kind = '') => {
 };
 
 const formatMB = (bytes) => `${(bytes / 1048576).toFixed(1)} MB`;
+const today = () => new Date().toISOString().slice(0, 10);
 
 const makeStamp = () => {
   const d = new Date();
@@ -31,31 +40,167 @@ const makeStamp = () => {
   return `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}-${pad(d.getHours())}${pad(d.getMinutes())}${pad(d.getSeconds())}-${rand}`;
 };
 
-const today = () => new Date().toISOString().slice(0, 10);
+const authMessage = (err) => ({
+  'auth/invalid-credential': 'ఈమెయిల్ లేదా పాస్‌వర్డ్ తప్పు.',
+  'auth/wrong-password': 'ఈమెయిల్ లేదా పాస్‌వర్డ్ తప్పు.',
+  'auth/user-not-found': 'ఈమెయిల్ లేదా పాస్‌వర్డ్ తప్పు.',
+  'auth/invalid-email': 'ఈమెయిల్ సరిగా లేదు.',
+  'auth/missing-email': 'ముందు ఈమెయిల్ రాయండి.',
+  'auth/too-many-requests': 'చాలా సార్లు ప్రయత్నించారు. కొంతసేపు ఆగి మళ్లీ ప్రయత్నించండి.',
+  'auth/network-request-failed': 'ఇంటర్నెట్ కనెక్షన్ చూడండి.',
+  'auth/user-disabled': 'ఈ ఖాతా నిలిపివేయబడింది.',
+  'auth/operation-not-allowed': 'Firebase లో Email/Password లాగిన్ ఆన్ చేయలేదు.',
+}[err.code] || `సమస్య వచ్చింది: ${err.message}`);
 
-const explain = (err) => {
-  if (err.status === 401) return 'కీ సరైనది కాదు లేదా గడువు ముగిసింది. కొత్త కీ పెట్టండి.';
-  if (err.status === 403 || err.status === 404) return 'ఈ కీకి అప్‌లోడ్ అనుమతి లేదు. కీలో "temple" రిపాజిటరీ, Contents: Read and write ఉన్నాయో చూడండి.';
+const githubMessage = (err) => {
+  if (err.noKey) return 'GitHub కీ లేదు. "సెట్టింగ్స్" లో కీ పెట్టండి.';
+  if (err.status === 401) return 'GitHub కీ పనిచేయడం లేదు (గడువు ముగిసి ఉండవచ్చు). "సెట్టింగ్స్" లో కొత్త కీ పెట్టండి.';
+  if (err.status === 403 || err.status === 404) return 'GitHub కీకి అనుమతి లేదు. కీలో "temple" రిపాజిటరీ, Contents: Read and write ఉన్నాయో చూడండి.';
   if (err.status === 413 || err.status === 422) return `GitHub ఈ ఫైల్‌ను తీసుకోలేదు (${err.detail || err.status}). ఫైల్ చిన్నదిగా చేసి మళ్లీ ప్రయత్నించండి.`;
   if (err.network) return 'ఇంటర్నెట్ కనెక్షన్ చూసి మళ్లీ ప్రయత్నించండి.';
-  return `సమస్య వచ్చింది: ${err.detail || err.message}`;
+  return err.message;
 };
+
+/* ---------- screens ---------- */
+
+const SCREENS = ['#setup-panel', '#login-panel', '#key-panel', '#app'];
+const showOnly = (screen) => SCREENS.forEach((id) => { $(id).hidden = id !== screen; });
+
+function openTab(name) {
+  document.querySelectorAll('.tab').forEach((tab) => tab.classList.toggle('is-active', tab.dataset.tab === name));
+  document.querySelectorAll('.tab-panel').forEach((panel) => { panel.hidden = panel.id !== `tab-${name}`; });
+  if (name === 'uploaded') loadUploaded();
+}
+
+document.querySelectorAll('.tab').forEach((tab) => tab.addEventListener('click', () => openTab(tab.dataset.tab)));
+
+/* ---------- Firebase login ---------- */
+
+async function boot() {
+  if (!firebaseConfig.apiKey) {
+    $('#boot-status').hidden = true;
+    showOnly('#setup-panel');
+    return;
+  }
+  try {
+    const [appModule, authModule] = await Promise.all([
+      import(`${FIREBASE}/firebase-app.js`),
+      import(`${FIREBASE}/firebase-auth.js`),
+    ]);
+    fb = { ...appModule, ...authModule };
+    auth = fb.getAuth(fb.initializeApp(firebaseConfig));
+    fb.onAuthStateChanged(auth, onUser);
+  } catch {
+    setStatus($('#boot-status'), 'Firebase లోడ్ కాలేదు. ఇంటర్నెట్ కనెక్షన్ చూసి పేజీని రీఫ్రెష్ చేయండి.', 'error');
+  }
+}
+
+function onUser(user) {
+  $('#boot-status').hidden = true;
+  $('#who').hidden = !user;
+  $('#logout').hidden = !user;
+  if (!user) {
+    showOnly('#login-panel');
+    return;
+  }
+  $('#who').textContent = user.email;
+  githubToken = localStorage.getItem(KEY_STORE) || sessionStorage.getItem(KEY_STORE) || '';
+  if (!githubToken) {
+    showOnly('#key-panel');
+    return;
+  }
+  showOnly('#app');
+  openTab('upload');
+}
+
+$('#login-form').addEventListener('submit', async (event) => {
+  event.preventDefault();
+  const status = $('#login-status');
+  setStatus(status, 'లాగిన్ అవుతోంది…');
+  try {
+    await fb.signInWithEmailAndPassword(auth, $('#login-email').value.trim(), $('#login-password').value);
+    $('#login-password').value = '';
+    setStatus(status, '');
+  } catch (err) {
+    setStatus(status, authMessage(err), 'error');
+  }
+});
+
+$('#forgot').addEventListener('click', async () => {
+  const status = $('#login-status');
+  const email = $('#login-email').value.trim();
+  if (!email) {
+    setStatus(status, 'ముందు పైన మీ ఈమెయిల్ రాసి, తర్వాత ఇది నొక్కండి.', 'error');
+    return;
+  }
+  try {
+    await fb.sendPasswordResetEmail(auth, email);
+    setStatus(status, 'ఈ ఈమెయిల్‌కు ఖాతా ఉంటే, పాస్‌వర్డ్ మార్చే లింక్ పంపాము. ఈమెయిల్ (Spam కూడా) చూడండి.', 'success');
+  } catch (err) {
+    setStatus(status, authMessage(err), 'error');
+  }
+});
+
+$('#logout').addEventListener('click', () => {
+  sessionStorage.removeItem(KEY_STORE); // a key not marked "remember" goes with the session
+  fb.signOut(auth);
+});
+
+/* ---------- GitHub key on this device ---------- */
+
+$('#key-save').addEventListener('click', async () => {
+  const status = $('#key-status');
+  const token = $('#key-input').value.trim();
+  if (!token) {
+    setStatus(status, 'ముందు కీని పేస్ట్ చేయండి.', 'error');
+    return;
+  }
+  setStatus(status, 'కీని చెక్ చేస్తున్నాం…');
+  try {
+    const response = await fetch(API, { headers: { Accept: 'application/vnd.github+json', Authorization: `Bearer ${token}` } });
+    if (!response.ok) throw Object.assign(new Error('GitHub'), { status: response.status });
+  } catch (err) {
+    setStatus(status, githubMessage(err.status ? err : Object.assign(err, { network: true })), 'error');
+    return;
+  }
+  localStorage.removeItem(KEY_STORE);
+  sessionStorage.removeItem(KEY_STORE);
+  ($('#remember').checked ? localStorage : sessionStorage).setItem(KEY_STORE, token);
+  githubToken = token;
+  $('#key-input').value = '';
+  setStatus(status, '');
+  showOnly('#app');
+  openTab('upload');
+});
+
+$('#key-change').addEventListener('click', () => showOnly('#key-panel'));
+
+$('#key-forget').addEventListener('click', () => {
+  localStorage.removeItem(KEY_STORE);
+  sessionStorage.removeItem(KEY_STORE);
+  githubToken = '';
+  showOnly('#key-panel');
+});
 
 /* ---------- GitHub API ---------- */
 
-const headers = () => ({
-  Accept: 'application/vnd.github+json',
-  Authorization: `Bearer ${token}`,
-  'X-GitHub-Api-Version': '2022-11-28',
-});
+const githubHeaders = () => {
+  if (!githubToken) throw Object.assign(new Error('no key'), { noKey: true });
+  return {
+    Accept: 'application/vnd.github+json',
+    Authorization: `Bearer ${githubToken}`,
+    'X-GitHub-Api-Version': '2022-11-28',
+  };
+};
 
 async function gh(path, options = {}) {
+  const headers = githubHeaders();
   let response;
   try {
     response = await fetch(API + path, {
       ...options,
       cache: 'no-store',
-      headers: { ...headers(), ...(options.body ? { 'Content-Type': 'application/json' } : {}) },
+      headers: { ...headers, ...(options.body ? { 'Content-Type': 'application/json' } : {}) },
     });
   } catch {
     throw Object.assign(new Error('network'), { network: true });
@@ -77,18 +222,19 @@ const toBase64 = (blob) => new Promise((resolve, reject) => {
 
 // Upload one file's bytes; reports progress so big videos show movement.
 async function createBlob(blob, onProgress) {
+  const headers = githubHeaders();
   const content = await toBase64(blob);
   return new Promise((resolve, reject) => {
     const xhr = new XMLHttpRequest();
     xhr.open('POST', `${API}/git/blobs`);
-    Object.entries(headers()).forEach(([name, value]) => xhr.setRequestHeader(name, value));
+    Object.entries(headers).forEach(([name, value]) => xhr.setRequestHeader(name, value));
     xhr.setRequestHeader('Content-Type', 'application/json');
     xhr.upload.onprogress = (event) => { if (event.lengthComputable && onProgress) onProgress(event.loaded / event.total); };
     xhr.onload = () => {
       if (xhr.status === 201) return resolve(JSON.parse(xhr.responseText).sha);
       let detail = '';
       try { detail = JSON.parse(xhr.responseText).message; } catch { /* no body */ }
-      reject(Object.assign(new Error(`GitHub ${xhr.status}`), { status: xhr.status, detail }));
+      return reject(Object.assign(new Error(`GitHub ${xhr.status}`), { status: xhr.status, detail }));
     };
     xhr.onerror = () => reject(Object.assign(new Error('network'), { network: true }));
     xhr.send(JSON.stringify({ content, encoding: 'base64' }));
@@ -182,6 +328,7 @@ function inspectVideo(file) {
     const url = URL.createObjectURL(file);
     const video = document.createElement('video');
     let finished = false;
+    let timer;
     const finish = (result) => {
       if (finished) return;
       finished = true;
@@ -189,7 +336,7 @@ function inspectVideo(file) {
       URL.revokeObjectURL(url);
       resolve(result);
     };
-    const timer = setTimeout(() => finish({}), 15000);
+    timer = setTimeout(() => finish({}), 15000);
     video.muted = true;
     video.playsInline = true;
     video.preload = 'auto';
@@ -203,54 +350,15 @@ function inspectVideo(file) {
         canvas.width = Math.round(width * scale);
         canvas.height = Math.round(height * scale);
         canvas.getContext('2d').drawImage(video, 0, 0, canvas.width, canvas.height);
-        finish({ width, height, poster: await canvasToJpeg(canvas, 0.8) });
+        return finish({ width, height, poster: await canvasToJpeg(canvas, 0.8) });
       } catch {
-        finish({ width, height });
+        return finish({ width, height });
       }
     };
     video.onerror = () => finish({});
     video.src = url;
   });
 }
-
-/* ---------- key ---------- */
-
-function showKeyState() {
-  const hasKey = Boolean(token);
-  $('#key-form').hidden = hasKey;
-  $('#key-ready').hidden = !hasKey;
-  $('#upload-panel').hidden = !hasKey;
-  $('#manage-panel').hidden = !hasKey;
-  if (hasKey) loadUploaded();
-}
-
-$('#key-save').addEventListener('click', async () => {
-  const value = $('#key-input').value.trim();
-  const status = $('#key-status');
-  if (!value) return setStatus(status, 'ముందు కీని పేస్ట్ చేయండి.', 'error');
-  token = value;
-  setStatus(status, 'కీని చెక్ చేస్తున్నాం…');
-  try {
-    await gh('');
-    localStorage.removeItem(KEY_STORE);
-    sessionStorage.removeItem(KEY_STORE);
-    ($('#remember').checked ? localStorage : sessionStorage).setItem(KEY_STORE, token);
-    $('#key-input').value = '';
-    setStatus(status, '');
-    showKeyState();
-  } catch (err) {
-    token = '';
-    setStatus(status, explain(err), 'error');
-  }
-});
-
-$('#key-forget').addEventListener('click', () => {
-  token = '';
-  localStorage.removeItem(KEY_STORE);
-  sessionStorage.removeItem(KEY_STORE);
-  setStatus($('#key-status'), 'కీ ఈ బ్రౌజర్ నుండి తీసివేయబడింది.');
-  showKeyState();
-});
 
 /* ---------- choosing files ---------- */
 
@@ -274,8 +382,8 @@ function renderQueue() {
     caption.placeholder = 'శీర్షిక (ఉదా: కార్తీక పౌర్ణమి హోమం)';
     caption.maxLength = 120;
     caption.value = item.caption;
-    caption.addEventListener('input', () => { item.caption = caption.value; });
     caption.disabled = busy;
+    caption.addEventListener('input', () => { item.caption = caption.value; });
     meta.append(name, caption);
     const remove = document.createElement('button');
     remove.type = 'button';
@@ -299,9 +407,13 @@ function addFiles(fileList) {
   [...fileList].forEach((file) => {
     const isVideo = VIDEO_TYPES.includes(file.type) || /\.(mp4|webm|mov)$/i.test(file.name);
     const isPhoto = file.type.startsWith('image/');
-    if (!isVideo && !isPhoto) return notes.push(`${file.name}: ఈ రకం ఫైల్ వీలుకాదు.`);
+    if (!isVideo && !isPhoto) {
+      notes.push(`${file.name}: ఈ రకం ఫైల్ వీలుకాదు.`);
+      return;
+    }
     if (isVideo && file.size > MAX_VIDEO_MB * 1048576) {
-      return notes.push(`${file.name}: ${formatMB(file.size)} చాలా పెద్దది (గరిష్ఠం ${MAX_VIDEO_MB} MB). వీడియోను చిన్నదిగా చేయండి లేదా YouTube లో పెట్టండి.`);
+      notes.push(`${file.name}: ${formatMB(file.size)} చాలా పెద్దది (గరిష్ఠం ${MAX_VIDEO_MB} MB). వీడియోను చిన్నదిగా చేయండి లేదా YouTube లో పెట్టండి.`);
+      return;
     }
     if (isVideo && file.size > WARN_VIDEO_MB * 1048576) notes.push(`${file.name}: పెద్ద వీడియో, అప్‌లోడ్‌కు కొంత సమయం పడుతుంది.`);
     if (isVideo && /\.mov$/i.test(file.name)) notes.push(`${file.name}: .mov వీడియోలు కొన్ని బ్రౌజర్లలో ప్లే కాకపోవచ్చు, వీలైతే MP4 వాడండి.`);
@@ -311,10 +423,10 @@ function addFiles(fileList) {
   setStatus($('#upload-status'), notes.join(' '), notes.length ? 'error' : '');
 }
 
-$('#file-input').addEventListener('change', (event) => {
+['#file-input', '#pick-photos', '#pick-videos'].forEach((selector) => $(selector).addEventListener('change', (event) => {
   addFiles(event.target.files);
   event.target.value = '';
-});
+}));
 
 const drop = $('#drop');
 ['dragenter', 'dragover'].forEach((type) => drop.addEventListener(type, (event) => {
@@ -351,7 +463,7 @@ $('#upload-btn').addEventListener('click', async () => {
       const label = `${index + 1} / ${queue.length}`;
       const stamp = makeStamp();
       const caption = item.caption.trim();
-      const track = (fraction) => setProgress((doneBytes + fraction * item.file.size) / totalBytes * 0.95);
+      const track = (fraction) => setProgress(((doneBytes + fraction * item.file.size) / totalBytes) * 0.95);
 
       if (item.kind === 'photo') {
         setStatus(status, `${label}: ఫోటోను సిద్ధం చేస్తున్నాం…`);
@@ -368,7 +480,7 @@ $('#upload-btn').addEventListener('click', async () => {
       } else {
         setStatus(status, `${label}: వీడియోను సిద్ధం చేస్తున్నాం…`);
         const info = await inspectVideo(item.file);
-        const extension = (item.file.name.match(/\.(mp4|webm|mov)$/i) || [, 'mp4'])[1].toLowerCase();
+        const extension = (item.file.name.match(/\.(mp4|webm|mov)$/i) || [null, 'mp4'])[1].toLowerCase();
         const path = `uploads/videos/${stamp}.${extension}`;
         setStatus(status, `${label}: వీడియో అప్‌లోడ్ అవుతోంది (${formatMB(item.file.size)})…`);
         files.push({ path, sha: await createBlob(item.file, track) });
@@ -391,7 +503,7 @@ $('#upload-btn').addEventListener('click', async () => {
     await commitChanges(files, (media) => {
       media.photos = [...newPhotos, ...media.photos];
       media.videos = [...newVideos, ...media.videos];
-    }, `Upload ${parts.join(' and ')} from the upload page`);
+    }, `Upload ${parts.join(' and ')} from the admin page`);
 
     setProgress(1);
     queue.forEach((item) => URL.revokeObjectURL(item.previewUrl));
@@ -403,9 +515,8 @@ $('#upload-btn').addEventListener('click', async () => {
       ' · ',
       Object.assign(document.createElement('a'), { href: 'videos.html', textContent: 'వీడియోలు' }),
     );
-    loadUploaded();
   } catch (err) {
-    setStatus(status, err.status || err.network ? explain(err) : err.message, 'error');
+    setStatus(status, githubMessage(err), 'error');
   } finally {
     busy = false;
     setTimeout(() => setProgress(null), 1500);
@@ -422,10 +533,11 @@ async function loadUploaded() {
   try {
     const ref = await gh(`/git/ref/heads/${BRANCH}`);
     const media = await readMedia(ref.object.sha);
+    const fileName = (src) => src.split('/').pop();
     const items = [
       ...media.videos.map((clip) => ({ ...clip, kind: 'video' })),
       ...media.photos.map((photo) => ({ ...photo, kind: 'photo' })),
-    ].sort((a, b) => (b.src.split('/').pop() > a.src.split('/').pop() ? 1 : -1));
+    ].sort((a, b) => (fileName(b.src) > fileName(a.src) ? 1 : -1));
     list.replaceChildren(...items.map((item) => {
       const row = document.createElement('li');
       const thumb = document.createElement('img');
@@ -446,7 +558,7 @@ async function loadUploaded() {
       meta.append(caption, name);
       const remove = document.createElement('button');
       remove.type = 'button';
-      remove.className = 'btn btn-danger';
+      remove.className = 'btn btn-small btn-danger';
       remove.textContent = 'తీసేయండి';
       remove.addEventListener('click', () => removeItem(item, remove));
       row.append(thumb, meta, remove);
@@ -454,7 +566,7 @@ async function loadUploaded() {
     }));
     setStatus(status, items.length ? '' : 'ఇంకా ఏమీ అప్‌లోడ్ చేయలేదు.');
   } catch (err) {
-    setStatus(status, explain(err), 'error');
+    setStatus(status, githubMessage(err), 'error');
   }
 }
 
@@ -470,13 +582,13 @@ async function removeItem(item, button) {
     await commitChanges(files, (media) => {
       media.photos = media.photos.filter((photo) => photo.src !== item.src);
       media.videos = media.videos.filter((clip) => clip.src !== item.src);
-    }, `Remove ${item.kind} ${item.src} from the upload page`);
+    }, `Remove ${item.kind} ${item.src} from the admin page`);
     await loadUploaded();
     setStatus(status, `${what} తీసివేయబడింది. 1–2 నిమిషాల్లో వెబ్‌సైట్ నుండి పోతుంది.`, 'success');
   } catch (err) {
     button.disabled = false;
-    setStatus(status, explain(err), 'error');
+    setStatus(status, githubMessage(err), 'error');
   }
 }
 
-showKeyState();
+boot();
