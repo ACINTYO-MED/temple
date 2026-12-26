@@ -1,4 +1,10 @@
 {
-  "photos": [],
+  "photos": [
+    {
+      "src": "uploads/photos/20261226-195611-8ha3.jpg",
+      "caption": "",
+      "date": "2026-12-26"
+    }
+  ],
   "videos": []
 }
